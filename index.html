@@ -507,6 +507,7 @@
     const cakeWorldPosition = new THREE.Vector3();
     const cakeMaterials = [];
     let cakeReady = false;
+    let cakeLoading = false;
     let cakeRequested = false;
     let cakeRevealing = false;
     let cakeRevealStartedAt = 0;
@@ -570,52 +571,59 @@
       }
     );
 
-    loader.load(
-      "./cake-sprite.glb",
-      (gltf) => {
-        cakeModel = gltf.scene;
-        const bounds = new THREE.Box3().setFromObject(cakeModel);
-        const size = bounds.getSize(new THREE.Vector3());
-        const center = bounds.getCenter(new THREE.Vector3());
-        const maxDimension = Math.max(size.x, size.y, size.z);
-        if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
-          setStatus("蛋糕模型没有可显示的内容", true);
-          return;
+    function loadCake() {
+      if (cakeReady || cakeLoading) return;
+      cakeLoading = true;
+      setStatus("生日蛋糕正在加载，请稍候…");
+      loader.load(
+        "./cake-sprite.glb",
+        (gltf) => {
+          cakeLoading = false;
+          cakeModel = gltf.scene;
+          const bounds = new THREE.Box3().setFromObject(cakeModel);
+          const size = bounds.getSize(new THREE.Vector3());
+          const center = bounds.getCenter(new THREE.Vector3());
+          const maxDimension = Math.max(size.x, size.y, size.z);
+          if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
+            setStatus("蛋糕模型没有可显示的内容", true);
+            return;
+          }
+
+          cakeModel.position.sub(center);
+          cakeModelMaxDimension = maxDimension;
+          cakeModel.traverse((object) => {
+            if (!object.isMesh) return;
+            const prepareMaterial = (material) => {
+              const fadedMaterial = material.clone();
+              cakeMaterials.push({
+                material: fadedMaterial,
+                opacity: fadedMaterial.opacity,
+                transparent: fadedMaterial.transparent,
+                depthWrite: fadedMaterial.depthWrite
+              });
+              fadedMaterial.transparent = true;
+              fadedMaterial.opacity = 0;
+              fadedMaterial.depthWrite = false;
+              return fadedMaterial;
+            };
+            object.material = Array.isArray(object.material)
+              ? object.material.map(prepareMaterial)
+              : prepareMaterial(object.material);
+          });
+
+          cakeGroup.add(cakeModel);
+          cakeReady = true;
+          updateCakePlacement();
+          if (cakeRequested) revealCake();
+        },
+        undefined,
+        (error) => {
+          cakeLoading = false;
+          console.error("无法加载 cake-sprite.glb：", error);
+          setStatus("无法加载 cake-sprite.glb，请确认模型位于页面同目录", true);
         }
-
-        cakeModel.position.sub(center);
-        cakeModelMaxDimension = maxDimension;
-        cakeModel.traverse((object) => {
-          if (!object.isMesh) return;
-          const prepareMaterial = (material) => {
-            const fadedMaterial = material.clone();
-            cakeMaterials.push({
-              material: fadedMaterial,
-              opacity: fadedMaterial.opacity,
-              transparent: fadedMaterial.transparent,
-              depthWrite: fadedMaterial.depthWrite
-            });
-            fadedMaterial.transparent = true;
-            fadedMaterial.opacity = 0;
-            fadedMaterial.depthWrite = false;
-            return fadedMaterial;
-          };
-          object.material = Array.isArray(object.material)
-            ? object.material.map(prepareMaterial)
-            : prepareMaterial(object.material);
-        });
-
-        cakeGroup.add(cakeModel);
-        cakeReady = true;
-        updateCakePlacement();
-        if (cakeRequested) revealCake();
-      },
-      undefined,
-      (error) => {
-        console.error("无法加载 cake-sprite.glb：", error);
-        setStatus("无法加载 cake-sprite.glb，请确认模型位于页面同目录", true);
-      }
-    );
+      );
+    }
 
     const petalShape = new THREE.Shape();
     petalShape.moveTo(0, 0);
@@ -842,7 +850,7 @@
     function revealCake() {
       if (!cakeReady) {
         cakeRequested = true;
-        setStatus("生日蛋糕正在飞来，请稍候…");
+        loadCake();
         return;
       }
 
