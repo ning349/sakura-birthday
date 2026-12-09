@@ -456,6 +456,11 @@
 
     const SPRITE_FACING_AXIS = "y";
     const SPRITE_FACING_OFFSET = Math.PI / 2;
+    const SPRITE_ORIENTATION_DEBUG = new URLSearchParams(location.search).get("spriteOrientationDebug") === "1";
+    const SPRITE_ORIENTATION_STEP_SECONDS = 5;
+    const SPRITE_ORIENTATION_CANDIDATES = ["y", "x", "z"].flatMap((axis) =>
+      [0, Math.PI / 2, Math.PI, -Math.PI / 2].map((angle) => ({ axis, angle }))
+    );
     const canvas = document.querySelector("#scene");
     const status = document.querySelector("#status");
     const statusText = document.querySelector("#status-text");
@@ -512,6 +517,12 @@
     const spriteModelCenter = new THREE.Vector3();
     const spriteModelCenterOffset = new THREE.Vector3();
     const spriteMaterials = [];
+    let activeSpriteFacingAxis = SPRITE_FACING_AXIS;
+    let activeSpriteFacingOffset = SPRITE_FACING_OFFSET;
+    let spriteOrientationTestIndex = 0;
+    let spriteOrientationNextAt = 0;
+    let spriteOrientationTestActive = false;
+    let spriteOrientationTestStarted = false;
     let cakeReady = false;
     let cakeLoading = false;
     let cakeRequested = false;
@@ -531,7 +542,7 @@
     function updateSpriteCenterOffset(scale) {
       spriteModelCenterOffset.copy(spriteModelCenter)
         .multiplyScalar(scale)
-        .applyAxisAngle(spriteRotationAxes[SPRITE_FACING_AXIS], SPRITE_FACING_OFFSET);
+        .applyAxisAngle(spriteRotationAxes[activeSpriteFacingAxis], activeSpriteFacingOffset);
     }
 
     function updateSpritePlacement() {
@@ -856,6 +867,43 @@
       wishPopover.style.top = `${THREE.MathUtils.clamp(clientY - 12, wishPopover.offsetHeight + 16, innerHeight - 20)}px`;
     }
 
+    function applySpriteOrientationCandidate({ axis, angle }) {
+      activeSpriteFacingAxis = axis;
+      activeSpriteFacingOffset = angle;
+      spriteModel.rotation.set(0, 0, 0);
+      spriteModel.rotation[axis] = angle;
+      updateSpriteCenterOffset(spriteModel.scale.x);
+      spritePivot.position.copy(spriteTargetPosition).sub(spriteModelCenterOffset);
+      if (cakeRevealing) spritePivot.position.y -= cakeRevealOffset;
+      const message = `朝向调试：${axis.toUpperCase()}轴 ${angle.toFixed(4)} rad`;
+      setStatus(message);
+      console.info(message);
+    }
+
+    function updateSpriteOrientationTest(elapsed) {
+      if (!spriteOrientationTestActive || elapsed < spriteOrientationNextAt) return;
+      if (spriteOrientationTestIndex >= SPRITE_ORIENTATION_CANDIDATES.length) {
+        spriteOrientationTestActive = false;
+        const last = SPRITE_ORIENTATION_CANDIDATES[SPRITE_ORIENTATION_CANDIDATES.length - 1];
+        const message = `朝向测试结束：${last.axis.toUpperCase()}轴 ${last.angle.toFixed(4)} rad`;
+        setStatus(message);
+        console.info(message);
+        return;
+      }
+
+      applySpriteOrientationCandidate(SPRITE_ORIENTATION_CANDIDATES[spriteOrientationTestIndex++]);
+      spriteOrientationNextAt = elapsed + SPRITE_ORIENTATION_STEP_SECONDS;
+    }
+
+    function startSpriteOrientationTest() {
+      if (!SPRITE_ORIENTATION_DEBUG || spriteOrientationTestStarted) return;
+      spriteOrientationTestStarted = true;
+      spriteOrientationTestActive = true;
+      spriteOrientationTestIndex = 0;
+      spriteOrientationNextAt = clock.elapsedTime;
+      updateSpriteOrientationTest(clock.elapsedTime);
+    }
+
     function revealCake() {
       if (!cakeReady) {
         cakeRequested = true;
@@ -881,6 +929,10 @@
       const facing = `${SPRITE_FACING_AXIS.toUpperCase()}轴 ${SPRITE_FACING_OFFSET.toFixed(4)} rad`;
       setStatus(`蛋糕精灵已到 · 朝向 ${facing}`);
       console.info(`精灵朝向固定：${facing}`);
+      if (SPRITE_ORIENTATION_DEBUG) {
+        wishForm.hidden = true;
+        startSpriteOrientationTest();
+      }
     }
 
     function hideCake() {
@@ -1052,6 +1104,7 @@
       const delta = Math.min(clock.getDelta(), 0.04);
       const elapsed = clock.elapsedTime;
       pointerX += (targetX - pointerX) * 0.025;
+      updateSpriteOrientationTest(elapsed);
 
       if (model) {
         modelGroup.position.y = (innerWidth < 700 ? -1.1 : -0.2) + Math.sin(elapsed * 0.65) * 0.022;
