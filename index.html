@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#160f2b">
+  <title>小樱的生日祝福</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --pink: #ffb6d2;
+      --soft-pink: #ffd9e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow: hidden;
+      color: #fff7fb;
+      background:
+        radial-gradient(ellipse at 70% 43%, rgba(128, 69, 151, .35), transparent 38%),
+        radial-gradient(ellipse at 23% 82%, rgba(137, 65, 122, .22), transparent 36%),
+        linear-gradient(135deg, #100c23 0%, #211432 52%, #301a3b 100%);
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .14;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 2;
+      top: 34px;
+      left: 5.2vw;
+      right: 5.2vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255, 242, 249, .85);
+      font-size: 12px;
+      letter-spacing: .22em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border: 1px solid rgba(255, 207, 226, .42);
+      border-radius: 50%;
+      color: var(--pink);
+      font-size: 16px;
+      box-shadow: 0 0 24px rgba(255, 157, 199, .16);
+    }
+
+    .edition {
+      color: rgba(255, 226, 239, .56);
+      font-size: 10px;
+      letter-spacing: .24em;
+    }
+
+    .copy {
+      position: fixed;
+      z-index: 2;
+      top: 50%;
+      left: 10.2vw;
+      width: min(390px, 42vw);
+      transform: translateY(-45%);
+      pointer-events: none;
+      animation: arrive 1.1s cubic-bezier(.2, .75, .2, 1) both;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 24px 4px;
+      color: #f7a9cd;
+      font-size: 10px;
+      letter-spacing: .32em;
+    }
+
+    .eyebrow::before {
+      width: 30px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #f8a9cd);
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      font-size: clamp(42px, 6vw, 78px);
+      font-weight: 400;
+      line-height: 1.22;
+      letter-spacing: .08em;
+      text-shadow: 0 5px 35px rgba(255, 157, 199, .14);
+    }
+
+    h1 span {
+      display: block;
+      color: var(--soft-pink);
+      font-size: .73em;
+      letter-spacing: .16em;
+    }
+
+    .wish {
+      margin: 26px 0 0 4px;
+      color: rgba(255, 235, 244, .72);
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 14px;
+      font-weight: 300;
+      letter-spacing: .12em;
+      line-height: 2.2;
+    }
+
+    .wish em {
+      color: #ffd0e3;
+      font-style: normal;
+    }
+
+    .divider {
+      width: 56px;
+      height: 1px;
+      margin: 27px 0 18px 4px;
+      background: linear-gradient(90deg, #efa0c4, transparent);
+    }
+
+    .signature {
+      margin-left: 4px;
+      color: rgba(255, 221, 237, .53);
+      font-size: 10px;
+      letter-spacing: .24em;
+    }
+
+    .status {
+      position: fixed;
+      z-index: 3;
+      right: 5.2vw;
+      bottom: 34px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: min(400px, 75vw);
+      padding: 11px 15px;
+      border: 1px solid rgba(255, 221, 237, .14);
+      border-radius: 30px;
+      background: rgba(28, 17, 43, .46);
+      color: rgba(255, 231, 242, .72);
+      font-size: 11px;
+      letter-spacing: .08em;
+      backdrop-filter: blur(12px);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      border-radius: 50%;
+      background: #f5a6c9;
+      box-shadow: 0 0 12px #f5a6c9;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    .status.error .status-dot {
+      background: #ffd38e;
+      box-shadow: 0 0 12px #ffd38e;
+      animation: none;
+    }
+
+    .hint {
+      position: fixed;
+      z-index: 2;
+      right: 5.2vw;
+      bottom: 82px;
+      color: rgba(255, 228, 240, .45);
+      font-size: 9px;
+      letter-spacing: .2em;
+      writing-mode: vertical-rl;
+    }
+
+    .wish-form,
+    .wish-popover {
+      position: fixed;
+      z-index: 5;
+      width: min(320px, calc(100vw - 32px));
+      padding: 18px;
+      border: 1px solid rgba(255, 207, 226, .32);
+      border-radius: 18px;
+      background: rgba(31, 19, 47, .9);
+      color: #fff7fb;
+      box-shadow: 0 18px 55px rgba(8, 4, 18, .4), 0 0 35px rgba(255, 157, 199, .1);
+      backdrop-filter: blur(18px);
+    }
+
+    .wish-form[hidden],
+    .wish-popover[hidden] { display: none; }
+
+    .wish-form {
+      transform: translate(-50%, calc(-100% - 16px));
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+    }
+
+    .wish-form.below-cake { transform: translate(-50%, 16px); }
+
+    .wish-popover-title {
+      display: block;
+      margin: 0 0 10px;
+      color: #ffd1e3;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 15px;
+      letter-spacing: .08em;
+    }
+
+    .wish-form-title {
+      margin: 0 0 13px;
+      color: #ffd1e3;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 15px;
+      letter-spacing: .08em;
+    }
+
+    .wish-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .wish-field label {
+      display: block;
+      margin: 0 0 5px;
+      color: rgba(255, 231, 242, .76);
+      font-size: 11px;
+      letter-spacing: .04em;
+    }
+
+    .wish-form input,
+    .wish-form textarea {
+      display: block;
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid rgba(255, 221, 237, .2);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(14, 9, 28, .65);
+      color: #fff7fb;
+      font: inherit;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .wish-form input {
+      min-width: 0;
+      height: 40px;
+      padding: 8px 10px;
+    }
+
+    .wish-form textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .wish-form input:focus,
+    .wish-form textarea:focus {
+      border-color: rgba(255, 182, 210, .72);
+      box-shadow: 0 0 0 3px rgba(255, 182, 210, .1);
+    }
+
+    .wish-form input::placeholder,
+    .wish-form textarea::placeholder { color: rgba(255, 231, 242, .42); }
+
+    .wish-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .wish-form button,
+    .wish-popover button {
+      border: 1px solid rgba(255, 207, 226, .28);
+      border-radius: 20px;
+      padding: 8px 14px;
+      background: transparent;
+      color: rgba(255, 235, 244, .8);
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .wish-form button[type="submit"] {
+      border-color: rgba(255, 182, 210, .6);
+      background: linear-gradient(135deg, rgba(226, 126, 174, .52), rgba(142, 86, 164, .45));
+      color: white;
+    }
+
+    .wish-form button:hover,
+    .wish-popover button:hover { border-color: rgba(255, 207, 226, .72); }
+
+    .wish-popover {
+      width: min(280px, calc(100vw - 32px));
+      padding: 15px 17px;
+      transform: translate(-50%, calc(-100% - 14px));
+      pointer-events: auto;
+    }
+
+    .wish-popover-text {
+      margin: 0;
+      color: rgba(255, 242, 249, .9);
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .wish-popover-meta {
+      margin: -4px 0 8px;
+      color: rgba(255, 221, 237, .62);
+      font-size: 10px;
+      letter-spacing: .08em;
+    }
+
+    .wish-popover button {
+      display: block;
+      margin: 11px 0 0 auto;
+      padding: 5px 12px;
+    }
+
+    @keyframes pulse {
+      50% { opacity: .45; transform: scale(.72); }
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(calc(-45% + 18px)); }
+      to { opacity: 1; transform: translateY(-45%); }
+    }
+
+    @media (max-width: 700px) {
+      .topbar { top: 22px; left: 22px; right: 22px; }
+      .edition { font-size: 8px; }
+      .copy {
+        top: 12%;
+        left: 8vw;
+        width: 84vw;
+        transform: none;
+        animation-name: arrive-mobile;
+      }
+      h1 { font-size: clamp(42px, 12vw, 64px); }
+      .eyebrow { margin-bottom: 14px; }
+      .wish { margin-top: 15px; font-size: 12px; }
+      .divider { margin: 14px 0 12px 4px; }
+      .signature { font-size: 9px; }
+      .status { right: 20px; bottom: 20px; font-size: 10px; }
+      .hint { display: none; }
+    }
+
+    @keyframes arrive-mobile {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-label="小樱与飘落的樱花花瓣"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✿</span><span>CARDCAPTOR SAKURA</span></div>
+    <div class="edition">A LITTLE BIRTHDAY MAGIC&nbsp; · &nbsp;01</div>
+  </header>
+
+  <main class="copy">
+    <p class="eyebrow">今天，魔法为你绽放</p>
+    <h1>生日快乐<span>小樱</span></h1>
+    <p class="wish">愿每一个闪闪发光的愿望，<br>都能乘着春风，<em>如期抵达。</em></p>
+    <div class="divider"></div>
+    <div class="signature">献给最勇敢、最温柔的你</div>
+  </main>
+
+  <div class="hint">点击魔法棒召唤蛋糕 · 轻轻移动鼠标</div>
+  <div class="status" id="status" role="status" aria-live="polite">
+    <span class="status-dot"></span><span id="status-text">正在召唤小樱…</span>
+  </div>
+  <form class="wish-form" id="wish-form" hidden>
+    <p class="wish-form-title">留下一份生日惊喜</p>
+    <div class="wish-fields">
+      <div class="wish-field">
+        <label for="wish-name">祝福人昵称</label>
+        <input id="wish-name" maxlength="40" required autocomplete="nickname" placeholder="怎么称呼你">
+      </div>
+      <div class="wish-field">
+        <label for="wish-location">来自哪里</label>
+        <input id="wish-location" maxlength="60" required autocomplete="address-level1" placeholder="城市或地区">
+      </div>
+    </div>
+    <div class="wish-field">
+      <label for="wish-input">祝福语</label>
+      <textarea id="wish-input" maxlength="300" required placeholder="写下你想送给小樱的话…"></textarea>
+    </div>
+    <div class="wish-form-actions">
+      <button type="button" id="wish-cancel">稍后再写</button>
+      <button type="submit">发送祝福</button>
+    </div>
+  </form>
+  <aside class="wish-popover" id="wish-popover" hidden aria-live="polite">
+    <span class="wish-popover-title" id="wish-popover-name"></span>
+    <p class="wish-popover-meta" id="wish-popover-location"></p>
+    <p class="wish-popover-text" id="wish-popover-text"></p>
+    <button type="button" id="wish-popover-close">收起</button>
+  </aside>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+    const canvas = document.querySelector("#scene");
+    const status = document.querySelector("#status");
+    const statusText = document.querySelector("#status-text");
+    const wishForm = document.querySelector("#wish-form");
+    const wishNameInput = document.querySelector("#wish-name");
+    const wishLocationInput = document.querySelector("#wish-location");
+    const wishInput = document.querySelector("#wish-input");
+    const wishPopover = document.querySelector("#wish-popover");
+    const wishPopoverName = document.querySelector("#wish-popover-name");
+    const wishPopoverLocation = document.querySelector("#wish-popover-location");
+    const wishPopoverText = document.querySelector("#wish-popover-text");
+    let statusErrorMessage = "";
+    function setStatus(message, isError = false) {
+      if (isError) statusErrorMessage = message;
+      if (!isError && statusErrorMessage) return;
+      statusText.textContent = message;
+      status.classList.toggle("error", isError || Boolean(statusErrorMessage));
+    }
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 1.1, 9.5);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    scene.add(new THREE.AmbientLight(0xffd9ea, 2.1));
+    const keyLight = new THREE.DirectionalLight(0xffe6f0, 3.2);
+    keyLight.position.set(-3, 6, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.PointLight(0xff80bd, 30, 18);
+    rimLight.position.set(3, 2, -2);
+    scene.add(rimLight);
+    const fillLight = new THREE.PointLight(0x9e8aff, 18, 15);
+    fillLight.position.set(-4, 1, 1);
+    scene.add(fillLight);
+
+    const modelGroup = new THREE.Group();
+    modelGroup.position.set(1.35, -0.2, 0);
+    scene.add(modelGroup);
+    const cakeGroup = new THREE.Group();
+    cakeGroup.visible = false;
+    scene.add(cakeGroup);
+    const sakuraFrontYaw = -Math.PI / 2;
+    const cakeFrontYaw = Math.PI / 2;
+    const cameraWorldPosition = new THREE.Vector3();
+    const cakeWorldPosition = new THREE.Vector3();
+    const cakeMaterials = [];
+    let cakeReady = false;
+    let cakeRequested = false;
+    let cakeRevealing = false;
+    let cakeRevealStartedAt = 0;
+    const cakeRevealDuration = 1.35;
+    const cakeRevealOffset = 0.62;
+    let cakeModelMaxDimension = 0;
+    let cakeTargetPosition = new THREE.Vector3();
+    const wishPetalSystems = [];
+    let model = null;
+    let cakeModel = null;
+    let pointerX = 0;
+    let targetX = 0;
+
+    const loader = new GLTFLoader();
+    function updateCakePlacement() {
+      // Keep the cake in its own world-space spot, clear of Sakura's mesh.
+      const tinyViewport = innerWidth < 360;
+      const compactViewport = innerWidth < 480;
+      cakeTargetPosition.set(tinyViewport ? -0.65 : compactViewport ? -0.9 : -1.25, -0.45, 0.75);
+      if (cakeModelMaxDimension > 0) {
+        const displaySize = tinyViewport ? 0.95 : compactViewport ? 1.1 : 1.65;
+        cakeModel.scale.setScalar(displaySize / cakeModelMaxDimension);
+      }
+      if (!cakeRevealing) cakeGroup.position.copy(cakeTargetPosition);
+    }
+
+    function updateCakeFacing() {
+      camera.getWorldPosition(cameraWorldPosition);
+      cakeGroup.getWorldPosition(cakeWorldPosition);
+      const cameraX = cameraWorldPosition.x - cakeWorldPosition.x;
+      const cameraZ = cameraWorldPosition.z - cakeWorldPosition.z;
+      // Rotate the complete model group upright toward the camera, preserving all child transforms.
+      cakeGroup.rotation.set(0, cakeFrontYaw + Math.atan2(cameraX, cameraZ), 0);
+    }
+
+    updateCakePlacement();
+
+    loader.load(
+      "./sakura.glb",
+      (gltf) => {
+        model = gltf.scene;
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        const maxDimension = Math.max(size.x, size.y, size.z);
+        if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
+          setStatus("模型文件没有可显示的内容", true);
+          return;
+        }
+
+        model.position.sub(center);
+        model.scale.setScalar(4.1 / maxDimension);
+        model.rotation.y = sakuraFrontYaw;
+        modelGroup.add(model);
+        setStatus("小樱已抵达 · 点击魔法棒召唤蛋糕");
+      },
+      undefined,
+      (error) => {
+        console.error("无法加载 sakura.glb：", error);
+        setStatus("请将 sakura.glb 放在同目录，并通过本地服务器打开", true);
+      }
+    );
+
+    loader.load(
+      "./cake-sprite.glb",
+      (gltf) => {
+        cakeModel = gltf.scene;
+        const bounds = new THREE.Box3().setFromObject(cakeModel);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        const maxDimension = Math.max(size.x, size.y, size.z);
+        if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
+          setStatus("蛋糕模型没有可显示的内容", true);
+          return;
+        }
+
+        cakeModel.position.sub(center);
+        cakeModelMaxDimension = maxDimension;
+        cakeModel.traverse((object) => {
+          if (!object.isMesh) return;
+          const prepareMaterial = (material) => {
+            const fadedMaterial = material.clone();
+            cakeMaterials.push({
+              material: fadedMaterial,
+              opacity: fadedMaterial.opacity,
+              transparent: fadedMaterial.transparent,
+              depthWrite: fadedMaterial.depthWrite
+            });
+            fadedMaterial.transparent = true;
+            fadedMaterial.opacity = 0;
+            fadedMaterial.depthWrite = false;
+            return fadedMaterial;
+          };
+          object.material = Array.isArray(object.material)
+            ? object.material.map(prepareMaterial)
+            : prepareMaterial(object.material);
+        });
+
+        cakeGroup.add(cakeModel);
+        cakeReady = true;
+        updateCakePlacement();
+        if (cakeRequested) revealCake();
+      },
+      undefined,
+      (error) => {
+        console.error("无法加载 cake-sprite.glb：", error);
+        setStatus("无法加载 cake-sprite.glb，请确认模型位于页面同目录", true);
+      }
+    );
+
+    const petalShape = new THREE.Shape();
+    petalShape.moveTo(0, 0);
+    petalShape.bezierCurveTo(-0.15, 0.06, -0.2, 0.29, 0, 0.42);
+    petalShape.bezierCurveTo(0.2, 0.29, 0.15, 0.06, 0, 0);
+    const petalGeometry = new THREE.ShapeGeometry(petalShape, 8);
+    const petalMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffb7d1,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false
+    });
+    const wishPetalShape = new THREE.Shape();
+    wishPetalShape.moveTo(0, 0);
+    wishPetalShape.bezierCurveTo(-0.02, 0.1, -0.17, 0.27, -0.15, 0.39);
+    wishPetalShape.bezierCurveTo(-0.13, 0.49, -0.04, 0.5, 0, 0.44);
+    wishPetalShape.bezierCurveTo(0.04, 0.5, 0.13, 0.49, 0.15, 0.39);
+    wishPetalShape.bezierCurveTo(0.17, 0.27, 0.02, 0.1, 0, 0);
+    const wishPetalGeometry = new THREE.ExtrudeGeometry(wishPetalShape, {
+      depth: 0.05,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      steps: 1,
+      bevelSize: 0.008,
+      bevelThickness: 0.01,
+      curveSegments: 10
+    });
+    const wishPetalMaterial = new THREE.MeshPhongMaterial({
+      color: 0xffffff,
+      emissive: 0x180811,
+      specular: 0xfff4f8,
+      shininess: 28,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.74,
+      depthWrite: false
+    });
+    const wishPetalVeinGeometry = new THREE.BoxGeometry(0.018, 0.34, 0.008);
+    wishPetalVeinGeometry.translate(0, 0.25, 0.058);
+    const wishPetalVeinMaterial = new THREE.MeshBasicMaterial({
+      color: 0xfff1f6,
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false
+    });
+    const petalCount = 230;
+    const petals = new THREE.InstancedMesh(petalGeometry, petalMaterial, petalCount);
+    const dummy = new THREE.Object3D();
+    const petalData = [];
+    const colors = [0xffc7dc, 0xffa8ca, 0xffe1ec, 0xe9b5ed, 0xffffff];
+
+    for (let i = 0; i < petalCount; i++) {
+      const size = 0.11 + Math.random() * 0.2;
+      const color = new THREE.Color(colors[Math.floor(Math.random() * colors.length)]);
+      petals.setColorAt(i, color);
+      petalData.push({
+        x: (Math.random() - 0.5) * 13,
+        y: (Math.random() - 0.5) * 12,
+        z: (Math.random() - 0.5) * 8,
+        size,
+        speed: 0.45 + Math.random() * 0.8,
+        drift: (Math.random() - 0.5) * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 2.2,
+        rotation: Math.random() * Math.PI * 2
+      });
+    }
+    scene.add(petals);
+
+    const wishStorageKey = "sakura-birthday-wishes-v1";
+    const savedWishes = [];
+    function normalizeWish(record) {
+      if (typeof record === "string") {
+        const message = record.trim();
+        return message ? { name: "匿名", location: "未注明", message } : null;
+      }
+      if (!record || typeof record !== "object") return null;
+
+      const wish = {
+        name: typeof record.name === "string" ? record.name.trim() : "",
+        location: typeof record.location === "string" ? record.location.trim() : "",
+        message: typeof record.message === "string" ? record.message.trim() : ""
+      };
+      return wish.name && wish.location && wish.message &&
+        wish.name.length <= 40 && wish.location.length <= 60 && wish.message.length <= 300
+        ? wish
+        : null;
+    }
+
+    try {
+      const storedWishes = localStorage.getItem(wishStorageKey);
+      if (storedWishes) {
+        const parsedWishes = JSON.parse(storedWishes);
+        if (!Array.isArray(parsedWishes)) throw new TypeError("祝福数据格式无效");
+        savedWishes.push(
+          ...parsedWishes
+            .map(normalizeWish)
+            .filter(Boolean)
+            .slice(-100)
+        );
+      }
+    } catch (error) {
+      console.error("无法读取已保存的生日祝福：", error);
+      setStatus("无法读取本地祝福，新的祝福仍可继续写下", true);
+    }
+
+    function createWishPetals(wish, origin) {
+      const count = 7;
+      const wishMesh = new THREE.InstancedMesh(wishPetalGeometry, wishPetalMaterial.clone(), count);
+      const veinMesh = new THREE.InstancedMesh(wishPetalVeinGeometry, wishPetalVeinMaterial.clone(), count);
+      const particles = [];
+      const wishDummy = new THREE.Object3D();
+      const wishColors = [0xf27fa8, 0xf58eaf, 0xffa2be, 0xe58bbb];
+
+      wishMesh.userData.wish = wish;
+      wishMesh.material.opacity = 0.74;
+      wishMesh.frustumCulled = false;
+      veinMesh.frustumCulled = false;
+      // The gently swaying instances move beyond their spawn bounds; keep raycasting valid.
+      wishMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 20);
+      const systemIndex = wishPetalSystems.length;
+      const phaseOffset = systemIndex * 0.73;
+      const spreadX = ((systemIndex % 3) - 1) * 0.42;
+      const spreadY = ((Math.floor(systemIndex / 3) % 3) - 1) * 0.3;
+      for (let i = 0; i < count; i++) {
+        // A loose golden-angle scatter avoids the wreath-like ring while keeping petals apart.
+        const angle = i * 2.399963 + phaseOffset;
+        const radius = 0.2 + Math.sqrt((i + 1) / count) * 0.95 + Math.random() * 0.08;
+        const baseX = origin.x + spreadX + Math.cos(angle) * radius;
+        const baseY = origin.y + spreadY + Math.sin(angle) * radius * 0.62;
+        const particle = {
+          baseX,
+          baseY,
+          baseZ: origin.z + 0.3 + Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          size: 0.27 + Math.random() * 0.07,
+          rotation: Math.random() * Math.PI * 2
+        };
+        particles.push(particle);
+        wishDummy.position.set(particle.baseX, particle.baseY, particle.baseZ);
+        wishDummy.rotation.set(0, 0, particle.rotation);
+        wishDummy.scale.setScalar(particle.size);
+        wishDummy.updateMatrix();
+        wishMesh.setMatrixAt(i, wishDummy.matrix);
+        wishMesh.setColorAt(i, new THREE.Color(wishColors[i % wishColors.length]));
+        veinMesh.setMatrixAt(i, wishDummy.matrix);
+      }
+
+      wishMesh.instanceMatrix.needsUpdate = true;
+      if (wishMesh.instanceColor) wishMesh.instanceColor.needsUpdate = true;
+      veinMesh.instanceMatrix.needsUpdate = true;
+      scene.add(wishMesh);
+      scene.add(veinMesh);
+      wishPetalSystems.push({ mesh: wishMesh, veinMesh, particles, wish });
+    }
+
+    for (const text of savedWishes) createWishPetals(text, cakeTargetPosition);
+
+    function positionWishForm() {
+      if (wishForm.hidden || !cakeGroup.visible) return;
+      cakeGroup.updateWorldMatrix(true, true);
+      const bounds = new THREE.Box3().setFromObject(cakeGroup);
+      const screenBounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+      for (let corner = 0; corner < 8; corner++) {
+        const point = new THREE.Vector3(
+          corner & 1 ? bounds.max.x : bounds.min.x,
+          corner & 2 ? bounds.max.y : bounds.min.y,
+          corner & 4 ? bounds.max.z : bounds.min.z
+        ).project(camera);
+        const x = (point.x + 1) * innerWidth / 2;
+        const y = (1 - point.y) * innerHeight / 2;
+        screenBounds.left = Math.min(screenBounds.left, x);
+        screenBounds.right = Math.max(screenBounds.right, x);
+        screenBounds.top = Math.min(screenBounds.top, y);
+        screenBounds.bottom = Math.max(screenBounds.bottom, y);
+      }
+
+      const halfWidth = wishForm.offsetWidth / 2;
+      const formHeight = wishForm.offsetHeight;
+      const minX = halfWidth + 12;
+      const maxX = innerWidth - halfWidth - 12;
+      const rightX = screenBounds.right + halfWidth + 16;
+      const leftX = screenBounds.left - halfWidth - 16;
+      let x;
+      let y;
+      let belowCake = false;
+
+      if (rightX <= maxX) {
+        x = rightX;
+        y = Math.max(formHeight + 20, innerHeight - 24);
+      } else if (leftX >= minX) {
+        x = leftX;
+        y = Math.max(formHeight + 20, innerHeight - 24);
+      } else {
+        x = THREE.MathUtils.clamp((screenBounds.left + screenBounds.right) / 2, minX, maxX);
+        if (screenBounds.top >= formHeight + 28) {
+          y = screenBounds.top + 2;
+        } else if (innerHeight - screenBounds.bottom >= formHeight + 28) {
+          y = screenBounds.bottom - 2;
+          belowCake = true;
+        } else {
+          // On very short viewports, favor the side with the most clearance.
+          belowCake = innerHeight - screenBounds.bottom > screenBounds.top;
+          y = belowCake ? screenBounds.bottom - 2 : screenBounds.top + 2;
+        }
+      }
+
+      wishForm.classList.toggle("below-cake", belowCake);
+      wishForm.style.left = `${x}px`;
+      wishForm.style.top = `${y}px`;
+    }
+
+    function showWishPopover(wish, clientX, clientY) {
+      wishPopoverName.textContent = `祝福人：${wish.name}`;
+      wishPopoverLocation.textContent = `来自：${wish.location}`;
+      wishPopoverText.textContent = wish.message;
+      wishPopover.hidden = false;
+      const halfWidth = wishPopover.offsetWidth / 2;
+      wishPopover.style.left = `${THREE.MathUtils.clamp(clientX, halfWidth + 12, innerWidth - halfWidth - 12)}px`;
+      wishPopover.style.top = `${THREE.MathUtils.clamp(clientY - 12, wishPopover.offsetHeight + 16, innerHeight - 20)}px`;
+    }
+
+    function revealCake() {
+      if (!cakeReady) {
+        cakeRequested = true;
+        setStatus("生日蛋糕正在飞来，请稍候…");
+        return;
+      }
+
+      cakeRequested = false;
+      cakeGroup.visible = true;
+      cakeRevealing = true;
+      cakeRevealStartedAt = clock.elapsedTime;
+      cakeGroup.position.copy(cakeTargetPosition);
+      cakeGroup.position.y -= cakeRevealOffset;
+      updateCakeFacing();
+      cakeMaterials.forEach(({ material }) => {
+        material.transparent = true;
+        material.depthWrite = false;
+        material.opacity = 0;
+        material.needsUpdate = true;
+      });
+      wishPopover.hidden = true;
+      wishForm.hidden = false;
+      positionWishForm();
+      setStatus("蛋糕精灵已到 · 写下一句生日祝福");
+    }
+
+    function hideCake() {
+      cakeGroup.visible = false;
+      cakeRevealing = false;
+      cakeGroup.position.copy(cakeTargetPosition);
+      cakeMaterials.forEach(({ material }) => { material.opacity = 0; });
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+
+    function isWandScreenPoint(event) {
+      if (!model) return false;
+      const bounds = new THREE.Box3().setFromObject(model);
+      const min = new THREE.Vector2(Infinity, Infinity);
+      const max = new THREE.Vector2(-Infinity, -Infinity);
+      for (let corner = 0; corner < 8; corner++) {
+        const point = new THREE.Vector3(
+          corner & 1 ? bounds.max.x : bounds.min.x,
+          corner & 2 ? bounds.max.y : bounds.min.y,
+          corner & 4 ? bounds.max.z : bounds.min.z
+        ).project(camera);
+        min.x = Math.min(min.x, point.x);
+        min.y = Math.min(min.y, point.y);
+        max.x = Math.max(max.x, point.x);
+        max.y = Math.max(max.y, point.y);
+      }
+
+      const normalizedX = (event.clientX / innerWidth * 2 - 1 - min.x) / (max.x - min.x);
+      const normalizedY = (max.y - (1 - event.clientY / innerHeight * 2)) / (max.y - min.y);
+      // The Sakura GLB is a single unnamed mesh; after frontal alignment, the wand is on its upper-left.
+      return normalizedX >= 0.06 && normalizedX <= 0.44 && normalizedY >= 0.1 && normalizedY <= 0.56;
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      pointerNdc.set(event.clientX / innerWidth * 2 - 1, -(event.clientY / innerHeight) * 2 + 1);
+      raycaster.setFromCamera(pointerNdc, camera);
+
+      const wishHits = raycaster.intersectObjects(wishPetalSystems.map((system) => system.mesh), false);
+      if (wishHits.length > 0) {
+        showWishPopover(wishHits[0].object.userData.wish, event.clientX, event.clientY);
+        return;
+      }
+
+      if (model && raycaster.intersectObject(model, true).length > 0 && isWandScreenPoint(event)) {
+        if (!cakeGroup.visible) {
+          revealCake();
+        } else if (wishForm.hidden) {
+          wishPopover.hidden = true;
+          wishForm.hidden = false;
+          positionWishForm();
+          setStatus("继续写下一句生日祝福");
+        }
+      }
+    });
+
+    wishForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const wish = normalizeWish({
+        name: wishNameInput.value,
+        location: wishLocationInput.value,
+        message: wishInput.value
+      });
+      if (!wish) {
+        setStatus("请填写昵称、来自哪里和完整祝福语");
+        if (!wishNameInput.value.trim()) wishNameInput.focus();
+        else if (!wishLocationInput.value.trim()) wishLocationInput.focus();
+        else wishInput.focus();
+        return;
+      }
+
+      if (savedWishes.length >= 100) {
+        const oldestWish = savedWishes.shift();
+        const oldestSystemIndex = wishPetalSystems.findIndex((system) => system.wish === oldestWish);
+        if (oldestSystemIndex >= 0) {
+          const [oldestSystem] = wishPetalSystems.splice(oldestSystemIndex, 1);
+          scene.remove(oldestSystem.mesh);
+          scene.remove(oldestSystem.veinMesh);
+          oldestSystem.mesh.material.dispose();
+          oldestSystem.veinMesh.material.dispose();
+        }
+      }
+
+      savedWishes.push(wish);
+      let persisted = true;
+      try {
+        localStorage.setItem(wishStorageKey, JSON.stringify(savedWishes));
+      } catch (error) {
+        console.error("无法保存生日祝福到本地存储：", error);
+        persisted = false;
+      }
+
+      const petalOrigin = cakeGroup.getWorldPosition(new THREE.Vector3());
+      createWishPetals(wish, petalOrigin);
+      hideCake();
+      wishNameInput.value = "";
+      wishLocationInput.value = "";
+      wishInput.value = "";
+      wishForm.hidden = true;
+      setStatus(
+        persisted ? "祝福已化作花瓣，点击花瓣查看" : "花瓣已生成，但浏览器未能永久保存祝福",
+        !persisted
+      );
+    });
+
+    document.querySelector("#wish-cancel").addEventListener("click", () => {
+      wishForm.hidden = true;
+      hideCake();
+      wishNameInput.value = "";
+      wishLocationInput.value = "";
+      wishInput.value = "";
+    });
+    document.querySelector("#wish-popover-close").addEventListener("click", () => {
+      wishPopover.hidden = true;
+    });
+    addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (!wishForm.hidden) hideCake();
+        wishForm.hidden = true;
+        wishPopover.hidden = true;
+      }
+    });
+
+    const starGeometry = new THREE.BufferGeometry();
+    const starPositions = new Float32Array(260 * 3);
+    for (let i = 0; i < 260; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 20;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 12;
+      starPositions[i * 3 + 2] = -3 - Math.random() * 9;
+    }
+    starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    const stars = new THREE.Points(
+      starGeometry,
+      new THREE.PointsMaterial({ color: 0xffe4f0, size: 0.025, transparent: true, opacity: 0.7 })
+    );
+    scene.add(stars);
+
+    addEventListener("pointermove", (event) => {
+      targetX = (event.clientX / innerWidth - 0.5) * 2;
+      if (wishPetalSystems.length) {
+        pointerNdc.set(event.clientX / innerWidth * 2 - 1, -(event.clientY / innerHeight) * 2 + 1);
+        raycaster.setFromCamera(pointerNdc, camera);
+        const wishMeshes = wishPetalSystems.map((system) => system.mesh);
+        canvas.style.cursor = raycaster.intersectObjects(wishMeshes, false).length ? "pointer" : "";
+      } else {
+        canvas.style.cursor = "";
+      }
+    });
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.position.z = innerWidth < 700 ? 11.5 : 9.5;
+      modelGroup.position.x = innerWidth < 700 ? 0.25 : 1.35;
+      modelGroup.position.y = innerWidth < 700 ? -1.1 : -0.2;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      updateCakePlacement();
+      positionWishForm();
+    });
+
+    canvas.addEventListener("pointerleave", () => { canvas.style.cursor = ""; });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.04);
+      const elapsed = clock.elapsedTime;
+      pointerX += (targetX - pointerX) * 0.025;
+
+      if (model) {
+        modelGroup.position.y = (innerWidth < 700 ? -1.1 : -0.2) + Math.sin(elapsed * 0.65) * 0.022;
+      }
+
+      for (let i = 0; i < petalCount; i++) {
+        const petal = petalData[i];
+        petal.y -= petal.speed * delta;
+        petal.x += (petal.drift + Math.sin(elapsed * 0.8 + petal.phase) * 0.22 + pointerX * 0.3) * delta;
+        petal.rotation += petal.spin * delta;
+        if (petal.y < -6.5) {
+          petal.y = 6.5 + Math.random() * 2;
+          petal.x = (Math.random() - 0.5) * 13;
+        }
+        if (petal.x < -7) petal.x = 7;
+        if (petal.x > 7) petal.x = -7;
+        dummy.position.set(petal.x, petal.y, petal.z);
+        dummy.rotation.set(Math.sin(elapsed + petal.phase) * 0.55, petal.rotation, Math.cos(elapsed * 0.7 + petal.phase) * 0.45);
+        dummy.scale.setScalar(petal.size);
+        dummy.updateMatrix();
+        petals.setMatrixAt(i, dummy.matrix);
+      }
+      petals.instanceMatrix.needsUpdate = true;
+
+      if (cakeGroup.visible) {
+        if (cakeRevealing) {
+          const progress = Math.min((elapsed - cakeRevealStartedAt) / cakeRevealDuration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          cakeGroup.position.set(
+            cakeTargetPosition.x,
+            cakeTargetPosition.y - (1 - eased) * cakeRevealOffset + Math.sin(elapsed * 0.8) * 0.02,
+            cakeTargetPosition.z
+          );
+          cakeMaterials.forEach(({ material, opacity }) => { material.opacity = opacity * eased; });
+          if (progress >= 1) {
+            cakeMaterials.forEach(({ material, opacity, transparent, depthWrite }) => {
+              material.opacity = opacity;
+              material.transparent = transparent;
+              material.depthWrite = depthWrite;
+              material.needsUpdate = true;
+            });
+            cakeRevealing = false;
+            positionWishForm();
+          }
+        } else {
+          cakeGroup.position.y = cakeTargetPosition.y + Math.sin(elapsed * 0.8) * 0.02;
+        }
+        updateCakeFacing();
+      }
+
+      for (const system of wishPetalSystems) {
+        for (let i = 0; i < system.particles.length; i++) {
+          const petal = system.particles[i];
+          const sway = elapsed * 0.18 + petal.phase;
+          dummy.position.set(
+            petal.baseX + Math.sin(sway) * 0.055,
+            petal.baseY + Math.cos(sway * 0.8) * 0.045,
+            petal.baseZ
+          );
+          dummy.rotation.set(
+            Math.sin(sway) * 0.05,
+            petal.rotation + Math.cos(sway) * 0.06,
+            Math.cos(sway) * 0.05
+          );
+          dummy.scale.setScalar(petal.size);
+          dummy.updateMatrix();
+          system.mesh.setMatrixAt(i, dummy.matrix);
+          system.veinMesh.setMatrixAt(i, dummy.matrix);
+        }
+        system.mesh.instanceMatrix.needsUpdate = true;
+        system.veinMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      stars.rotation.y = elapsed * 0.006;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
