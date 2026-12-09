@@ -454,7 +454,8 @@
     import * as THREE from "three";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-    const SPRITE_FACING_OFFSET = Math.PI;
+    const SPRITE_FACING_AXIS = "y";
+    const SPRITE_FACING_OFFSET = Math.PI / 2;
     const canvas = document.querySelector("#scene");
     const status = document.querySelector("#status");
     const statusText = document.querySelector("#status-text");
@@ -503,7 +504,11 @@
     spritePivot.visible = false;
     scene.add(spritePivot);
     const sakuraFrontYaw = -Math.PI / 2;
-    const spriteModelYawAxis = new THREE.Vector3(0, 1, 0);
+    const spriteRotationAxes = {
+      x: new THREE.Vector3(1, 0, 0),
+      y: new THREE.Vector3(0, 1, 0),
+      z: new THREE.Vector3(0, 0, 1)
+    };
     const spriteModelCenter = new THREE.Vector3();
     const spriteModelCenterOffset = new THREE.Vector3();
     const spriteMaterials = [];
@@ -523,6 +528,12 @@
     let targetX = 0;
 
     const loader = new GLTFLoader();
+    function updateSpriteCenterOffset(scale) {
+      spriteModelCenterOffset.copy(spriteModelCenter)
+        .multiplyScalar(scale)
+        .applyAxisAngle(spriteRotationAxes[SPRITE_FACING_AXIS], SPRITE_FACING_OFFSET);
+    }
+
     function updateSpritePlacement() {
       // Keep the cake in its own world-space spot, clear of Sakura's mesh.
       const tinyViewport = innerWidth < 360;
@@ -532,9 +543,7 @@
         const displaySize = tinyViewport ? 0.95 : compactViewport ? 1.1 : 1.65;
         const scale = displaySize / spriteModelMaxDimension;
         spriteModel.scale.setScalar(scale);
-        spriteModelCenterOffset.copy(spriteModelCenter)
-          .multiplyScalar(scale)
-          .applyAxisAngle(spriteModelYawAxis, SPRITE_FACING_OFFSET);
+        updateSpriteCenterOffset(scale);
       }
       if (!cakeRevealing) {
         spritePivot.position.copy(spriteTargetPosition).sub(spriteModelCenterOffset);
@@ -587,7 +596,8 @@
             return;
           }
 
-          spriteModel.rotation.y = SPRITE_FACING_OFFSET;
+          spriteModel.rotation.set(0, 0, 0);
+          spriteModel.rotation[SPRITE_FACING_AXIS] = SPRITE_FACING_OFFSET;
           spriteModelCenter.copy(center);
           spriteModelMaxDimension = maxDimension;
           spriteModel.traverse((object) => {
@@ -868,7 +878,9 @@
       wishPopover.hidden = true;
       wishForm.hidden = false;
       positionWishForm();
-      setStatus("蛋糕精灵已到 · 写下一句生日祝福");
+      const facing = `${SPRITE_FACING_AXIS.toUpperCase()}轴 ${SPRITE_FACING_OFFSET.toFixed(4)} rad`;
+      setStatus(`蛋糕精灵已到 · 朝向 ${facing}`);
+      console.info(`精灵朝向固定：${facing}`);
     }
 
     function hideCake() {
