@@ -454,6 +454,7 @@
     import * as THREE from "three";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
+    const SPRITE_FACING_OFFSET = Math.PI;
     const canvas = document.querySelector("#scene");
     const status = document.querySelector("#status");
     const statusText = document.querySelector("#status-text");
@@ -498,14 +499,14 @@
     const modelGroup = new THREE.Group();
     modelGroup.position.set(1.35, -0.2, 0);
     scene.add(modelGroup);
-    const cakeGroup = new THREE.Group();
-    cakeGroup.visible = false;
-    scene.add(cakeGroup);
+    const spritePivot = new THREE.Group();
+    spritePivot.visible = false;
+    scene.add(spritePivot);
     const sakuraFrontYaw = -Math.PI / 2;
-    const cakeFrontYaw = Math.PI / 2;
-    const cameraWorldPosition = new THREE.Vector3();
-    const cakeWorldPosition = new THREE.Vector3();
-    const cakeMaterials = [];
+    const spriteModelYawAxis = new THREE.Vector3(0, 1, 0);
+    const spriteModelCenter = new THREE.Vector3();
+    const spriteModelCenterOffset = new THREE.Vector3();
+    const spriteMaterials = [];
     let cakeReady = false;
     let cakeLoading = false;
     let cakeRequested = false;
@@ -513,37 +514,34 @@
     let cakeRevealStartedAt = 0;
     const cakeRevealDuration = 1.35;
     const cakeRevealOffset = 0.62;
-    let cakeModelMaxDimension = 0;
-    let cakeTargetPosition = new THREE.Vector3();
+    let spriteModelMaxDimension = 0;
+    let spriteTargetPosition = new THREE.Vector3();
     const wishPetalSystems = [];
     let model = null;
-    let cakeModel = null;
+    let spriteModel = null;
     let pointerX = 0;
     let targetX = 0;
 
     const loader = new GLTFLoader();
-    function updateCakePlacement() {
+    function updateSpritePlacement() {
       // Keep the cake in its own world-space spot, clear of Sakura's mesh.
       const tinyViewport = innerWidth < 360;
       const compactViewport = innerWidth < 480;
-      cakeTargetPosition.set(tinyViewport ? -0.65 : compactViewport ? -0.9 : -1.25, -0.45, 0.75);
-      if (cakeModelMaxDimension > 0) {
+      spriteTargetPosition.set(tinyViewport ? -0.65 : compactViewport ? -0.9 : -1.25, -0.45, 0.75);
+      if (spriteModelMaxDimension > 0) {
         const displaySize = tinyViewport ? 0.95 : compactViewport ? 1.1 : 1.65;
-        cakeModel.scale.setScalar(displaySize / cakeModelMaxDimension);
+        const scale = displaySize / spriteModelMaxDimension;
+        spriteModel.scale.setScalar(scale);
+        spriteModelCenterOffset.copy(spriteModelCenter)
+          .multiplyScalar(scale)
+          .applyAxisAngle(spriteModelYawAxis, SPRITE_FACING_OFFSET);
       }
-      if (!cakeRevealing) cakeGroup.position.copy(cakeTargetPosition);
+      if (!cakeRevealing) {
+        spritePivot.position.copy(spriteTargetPosition).sub(spriteModelCenterOffset);
+      }
     }
 
-    function updateCakeFacing() {
-      camera.getWorldPosition(cameraWorldPosition);
-      cakeGroup.getWorldPosition(cakeWorldPosition);
-      const cameraX = cameraWorldPosition.x - cakeWorldPosition.x;
-      const cameraZ = cameraWorldPosition.z - cakeWorldPosition.z;
-      // Rotate the complete model group upright toward the camera, preserving all child transforms.
-      cakeGroup.rotation.set(0, cakeFrontYaw + Math.atan2(cameraX, cameraZ), 0);
-    }
-
-    updateCakePlacement();
+    updateSpritePlacement();
 
     loader.load(
       "./sakura.glb",
@@ -579,8 +577,8 @@
         "./cake-sprite.glb",
         (gltf) => {
           cakeLoading = false;
-          cakeModel = gltf.scene;
-          const bounds = new THREE.Box3().setFromObject(cakeModel);
+          spriteModel = gltf.scene;
+          const bounds = new THREE.Box3().setFromObject(spriteModel);
           const size = bounds.getSize(new THREE.Vector3());
           const center = bounds.getCenter(new THREE.Vector3());
           const maxDimension = Math.max(size.x, size.y, size.z);
@@ -589,13 +587,14 @@
             return;
           }
 
-          cakeModel.position.sub(center);
-          cakeModelMaxDimension = maxDimension;
-          cakeModel.traverse((object) => {
+          spriteModel.rotation.y = SPRITE_FACING_OFFSET;
+          spriteModelCenter.copy(center);
+          spriteModelMaxDimension = maxDimension;
+          spriteModel.traverse((object) => {
             if (!object.isMesh) return;
             const prepareMaterial = (material) => {
               const fadedMaterial = material.clone();
-              cakeMaterials.push({
+              spriteMaterials.push({
                 material: fadedMaterial,
                 opacity: fadedMaterial.opacity,
                 transparent: fadedMaterial.transparent,
@@ -611,9 +610,9 @@
               : prepareMaterial(object.material);
           });
 
-          cakeGroup.add(cakeModel);
+          spritePivot.add(spriteModel);
           cakeReady = true;
-          updateCakePlacement();
+          updateSpritePlacement();
           if (cakeRequested) revealCake();
         },
         undefined,
@@ -781,12 +780,12 @@
       wishPetalSystems.push({ mesh: wishMesh, veinMesh, particles, wish });
     }
 
-    for (const text of savedWishes) createWishPetals(text, cakeTargetPosition);
+    for (const text of savedWishes) createWishPetals(text, spriteTargetPosition);
 
     function positionWishForm() {
-      if (wishForm.hidden || !cakeGroup.visible) return;
-      cakeGroup.updateWorldMatrix(true, true);
-      const bounds = new THREE.Box3().setFromObject(cakeGroup);
+      if (wishForm.hidden || !spritePivot.visible) return;
+      spritePivot.updateWorldMatrix(true, true);
+      const bounds = new THREE.Box3().setFromObject(spritePivot);
       const screenBounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
       for (let corner = 0; corner < 8; corner++) {
         const point = new THREE.Vector3(
@@ -855,13 +854,12 @@
       }
 
       cakeRequested = false;
-      cakeGroup.visible = true;
+      spritePivot.visible = true;
       cakeRevealing = true;
       cakeRevealStartedAt = clock.elapsedTime;
-      cakeGroup.position.copy(cakeTargetPosition);
-      cakeGroup.position.y -= cakeRevealOffset;
-      updateCakeFacing();
-      cakeMaterials.forEach(({ material }) => {
+      spritePivot.position.copy(spriteTargetPosition).sub(spriteModelCenterOffset);
+      spritePivot.position.y -= cakeRevealOffset;
+      spriteMaterials.forEach(({ material }) => {
         material.transparent = true;
         material.depthWrite = false;
         material.opacity = 0;
@@ -874,10 +872,10 @@
     }
 
     function hideCake() {
-      cakeGroup.visible = false;
+      spritePivot.visible = false;
       cakeRevealing = false;
-      cakeGroup.position.copy(cakeTargetPosition);
-      cakeMaterials.forEach(({ material }) => { material.opacity = 0; });
+      spritePivot.position.copy(spriteTargetPosition).sub(spriteModelCenterOffset);
+      spriteMaterials.forEach(({ material }) => { material.opacity = 0; });
     }
 
     const raycaster = new THREE.Raycaster();
@@ -918,7 +916,7 @@
       }
 
       if (model && raycaster.intersectObject(model, true).length > 0 && isWandScreenPoint(event)) {
-        if (!cakeGroup.visible) {
+        if (!spritePivot.visible) {
           revealCake();
         } else if (wishForm.hidden) {
           wishPopover.hidden = true;
@@ -965,7 +963,7 @@
         persisted = false;
       }
 
-      const petalOrigin = cakeGroup.getWorldPosition(new THREE.Vector3());
+      const petalOrigin = spritePivot.getWorldPosition(new THREE.Vector3());
       createWishPetals(wish, petalOrigin);
       hideCake();
       wishNameInput.value = "";
@@ -1030,7 +1028,7 @@
       camera.updateProjectionMatrix();
       renderer.setSize(innerWidth, innerHeight);
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      updateCakePlacement();
+      updateSpritePlacement();
       positionWishForm();
     });
 
@@ -1066,18 +1064,15 @@
       }
       petals.instanceMatrix.needsUpdate = true;
 
-      if (cakeGroup.visible) {
+      if (spritePivot.visible) {
         if (cakeRevealing) {
           const progress = Math.min((elapsed - cakeRevealStartedAt) / cakeRevealDuration, 1);
           const eased = 1 - Math.pow(1 - progress, 3);
-          cakeGroup.position.set(
-            cakeTargetPosition.x,
-            cakeTargetPosition.y - (1 - eased) * cakeRevealOffset + Math.sin(elapsed * 0.8) * 0.02,
-            cakeTargetPosition.z
-          );
-          cakeMaterials.forEach(({ material, opacity }) => { material.opacity = opacity * eased; });
+          spritePivot.position.y = spriteTargetPosition.y - spriteModelCenterOffset.y
+            - (1 - eased) * cakeRevealOffset + Math.sin(elapsed * 0.8) * 0.02;
+          spriteMaterials.forEach(({ material, opacity }) => { material.opacity = opacity * eased; });
           if (progress >= 1) {
-            cakeMaterials.forEach(({ material, opacity, transparent, depthWrite }) => {
+            spriteMaterials.forEach(({ material, opacity, transparent, depthWrite }) => {
               material.opacity = opacity;
               material.transparent = transparent;
               material.depthWrite = depthWrite;
@@ -1087,9 +1082,9 @@
             positionWishForm();
           }
         } else {
-          cakeGroup.position.y = cakeTargetPosition.y + Math.sin(elapsed * 0.8) * 0.02;
+          spritePivot.position.y = spriteTargetPosition.y - spriteModelCenterOffset.y
+            + Math.sin(elapsed * 0.8) * 0.02;
         }
-        updateCakeFacing();
       }
 
       for (const system of wishPetalSystems) {
