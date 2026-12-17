@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#fff4ef">
+<title>ZMN & CH · 我们的故事</title>
+<style>
+:root {
+  --paper: #fff6f1;
+  --paper-2: #ffece7;
+  --ink: #6d5050;
+  --ink-soft: #a38686;
+  --accent: #f49ac1;
+  --accent-deep: #e4749f;
+  --pink: #ffc9da;
+  --mint: #a9dfcc;
+  --yellow: #ffdb9e;
+  --blue: #bcdcf3;
+  --tape: rgba(244,154,193,.45);
+  --shadow: 0 12px 32px rgba(158,110,124,.18);
+  --cute: 'Yuanti SC', '幼圆', 'PingFang SC', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--cute);
+  background: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: none;
+}
+button, input, textarea { font-family: inherit; }
+button { color: inherit; border: 0; background: none; cursor: pointer; }
+h1,h2,h3,.cute { font-family: var(--cute); font-weight: 400; }
+.app { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
+.screen {
+  position: absolute; inset: 0;
+  opacity: 0; visibility: hidden; transform: translateY(14px) scale(.99);
+  transition: opacity .45s ease, transform .45s ease, visibility .45s;
+  overflow: hidden;
+}
+.screen.active { opacity: 1; visibility: visible; transform: none; z-index: 2; }
+.paper-bg {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 16%, rgba(255,201,218,.35), transparent 40%),
+    radial-gradient(circle at 86% 82%, rgba(169,223,204,.28), transparent 42%),
+    radial-gradient(circle at 80% 10%, rgba(255,219,158,.25), transparent 34%),
+    repeating-linear-gradient(0deg, transparent 0 28px, rgba(109,80,80,.04) 28px 29px),
+    var(--paper);
+}
+.paper-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(228,116,159,.14) 1px, transparent 1px);
+  background-size: 22px 22px; opacity: .55;
+}
+.deco { position: absolute; pointer-events: none; z-index: 1; }
+.cloud { color: #fff; filter: drop-shadow(0 3px 0 rgba(244,154,193,.35)); opacity: .95; }
+.star { color: var(--yellow); animation: twinkle 3s ease-in-out infinite; }
+.flower { color: var(--pink); animation: twinkle 4s ease-in-out 1s infinite; }
+@keyframes twinkle { 0%,100% { transform: scale(1) rotate(0); opacity: .85; } 50% { transform: scale(1.14) rotate(12deg); opacity: 1; } }
+
+/* ============ 封面 ============ */
+#screen-home { display: grid; place-items: center; }
+.cover-wrap { position: relative; z-index: 2; width: min(90vw, 400px); text-align: center; padding: 12px; }
+.cover-book {
+  position: relative; background: #fffdf9; border-radius: 28px 30px 26px 28px;
+  padding: 24px 20px 26px; box-shadow: var(--shadow);
+  border: 3px dashed rgba(244,154,193,.55);
+  transform: rotate(-1deg);
+}
+.tape { position: absolute; width: 92px; height: 25px; background: var(--tape); border-radius: 3px; box-shadow: 0 2px 5px rgba(109,80,80,.12); }
+.tape.t1 { top: -13px; left: 50%; transform: translateX(-50%) rotate(-4deg); }
+.tape.t2 { bottom: -10px; right: 22px; transform: rotate(8deg); width: 66px; background: rgba(169,223,204,.6); }
+.puppy-badge {
+  width: 152px; height: 124px; margin: 2px auto 12px;
+  background: #fff0e8; border-radius: 22px; border: 3px dashed #f7c9d8;
+  display: grid; place-items: center; position: relative; overflow: hidden;
+  box-shadow: inset 0 0 0 5px #fff9f4;
+}
+.puppy-badge::before { content: "🐶"; position: absolute; font-size: 68px; }
+.puppy-badge img { width: 100%; height: 100%; object-fit: cover; object-position: center 32%; display: block; }
+.puppy-badge .mini-heart { position: absolute; top: 10px; right: 2px; width: 34px; height: 32px; animation: float 3s ease-in-out infinite; z-index: 2; filter: drop-shadow(0 2px 3px rgba(216,105,150,.28)); }
+.puppy-badge .mini-heart svg { width: 100%; height: 100%; display: block; }
+.cover-eyebrow { font-family: var(--cute); font-size: 11px; letter-spacing: .34em; color: var(--accent-deep); margin-bottom: 8px; }
+.cover-title { font-size: clamp(26px, 7.2vw, 36px); letter-spacing: .02em; line-height: 1.4; white-space: nowrap; }
+.cover-title .amp { color: var(--accent); font-size: .85em; margin: 0 4px; }
+.cover-rule { width: 66px; height: 3px; background: var(--pink); margin: 10px auto; border-radius: 3px; }
+.cover-sub { font-size: 13px; color: var(--ink-soft); line-height: 1.9; }
+.cover-count {
+  display: block; width: fit-content; margin: 16px auto 18px; padding: 7px 16px; border-radius: 999px;
+  background: rgba(255,201,218,.5); font-size: 12px; color: var(--accent-deep); font-weight: 600;
+}
+.enter-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 28px; border-radius: 999px; background: var(--accent); color: #fff;
+  font-family: var(--cute); font-size: 16px; letter-spacing: .06em;
+  box-shadow: 0 7px 0 #dd7fa5, 0 12px 18px rgba(228,116,159,.28); transition: transform .15s, box-shadow .15s;
+}
+.enter-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #dd7fa5, 0 6px 10px rgba(228,116,159,.25); }
+.enter-btn .paw { font-size: 17px; }
+.cover-foot { margin-top: 15px; font-size: 11px; color: var(--ink-soft); letter-spacing: .08em; font-family: var(--cute); }
+.screen.active .cover-book { animation: rise .65s cubic-bezier(.2,.8,.25,1) both; }
+.screen.active .puppy-badge { animation: pop .7s cubic-bezier(.2,1.4,.4,1) .15s both; }
+@keyframes pop { from { opacity: 0; transform: scale(.6) rotate(-10deg); } to { opacity: 1; transform: none; } }
+@keyframes float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-7px) rotate(12deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(26px) rotate(-3deg); } to { opacity: 1; transform: none; } }
+
+/* ============ 故事模板：30 个上传位置 ============ */
+.story-screen { background: var(--paper-2); }
+.story-paper {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 18%, rgba(255,201,218,.42), transparent 36%),
+    radial-gradient(circle at 92% 78%, rgba(169,223,204,.25), transparent 38%),
+    repeating-linear-gradient(0deg, transparent 0 28px, rgba(109,80,80,.035) 28px 29px),
+    var(--paper-2);
+}
+.story-paper::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(228,116,159,.12) 1px, transparent 1px);
+  background-size: 22px 22px; opacity: .5;
+}
+.story-deco { position: absolute; z-index: 1; pointer-events: none; color: var(--pink); font-size: 22px; opacity: .8; }
+.story-head {
+  position: absolute; z-index: 10; top: 0; left: 0; right: 0;
+  padding: calc(max(14px, env(safe-area-inset-top)) + 4px) 16px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: linear-gradient(180deg, rgba(255,236,231,.98) 68%, rgba(255,236,231,0));
+}
+.back-btn { display: inline-flex; align-items: center; gap: 5px; font-family: var(--cute); font-size: 13px; padding: 8px 14px; border-radius: 999px; background: rgba(255,253,249,.92); box-shadow: 0 3px 10px rgba(109,80,80,.12); white-space: nowrap; }
+.back-btn:active { transform: scale(.95); }
+.story-heading { flex: 1; min-width: 0; text-align: center; }
+.story-heading h2 { font-size: 18px; letter-spacing: .06em; }
+.save-status { font-size: 9px; color: var(--ink-soft); letter-spacing: .04em; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.export-btn { font-size: 12px; padding: 8px 12px; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 3px 0 #dd7fa5; white-space: nowrap; }
+.export-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #dd7fa5; }
+.export-btn:disabled { opacity: .55; pointer-events: none; }
+.auth-btn { font-size: 12px; padding: 8px 11px; border-radius: 999px; background: #fffdf9; box-shadow: 0 3px 0 rgba(109,80,80,.15); white-space: nowrap; }
+.auth-overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(70,45,55,.38); }
+.auth-overlay[hidden] { display: none; }
+.auth-dialog { position: relative; width: min(100%, 360px); padding: 26px 22px 22px; border-radius: 22px; background: #fffdf9; box-shadow: var(--shadow); }
+.auth-dialog h3 { margin-bottom: 6px; font-size: 20px; }
+.auth-dialog p { margin-bottom: 16px; color: var(--ink-soft); font-size: 12px; line-height: 1.7; }
+.auth-dialog label { display: block; margin: 12px 0; font-size: 12px; }
+.auth-dialog input { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; border: 1px solid #f0d7dc; border-radius: 10px; outline-color: var(--accent); background: #fff9f6; }
+.auth-submit { width: 100%; margin-top: 8px; padding: 11px; border-radius: 999px; background: var(--accent); color: #fff; }
+.auth-close { position: absolute; top: 12px; right: 14px; padding: 6px 9px; font-size: 18px; }
+.auth-error { min-height: 18px; color: #bd4d65 !important; }
+.story-viewport {
+  position: absolute; z-index: 3;
+  top: calc(max(14px, env(safe-area-inset-top)) + 66px);
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 74px);
+  left: 0; right: 0; overflow: hidden; touch-action: pan-y;
+}
+.story-track { display: flex; height: 100%; transition: transform .68s cubic-bezier(.22,.75,.22,1); will-change: transform; }
+.story-slide { flex: 0 0 100%; width: 100%; height: 100%; padding: 4px 16px; }
+.story-card {
+  position: relative; height: 100%; display: flex; flex-direction: column;
+  background: #fffdf9; border-radius: 24px; padding: 13px;
+  border: 3px dashed rgba(244,154,193,.55); box-shadow: var(--shadow);
+  opacity: 0; transform: translateX(54px) scale(.98);
+  transition: opacity .55s ease, transform .72s cubic-bezier(.2,.8,.25,1);
+  overflow: hidden;
+}
+.story-slide.active .story-card { opacity: 1; transform: none; transition-delay: .08s; }
+.story-card::before { content: ""; position: absolute; top: -11px; left: 24px; width: 74px; height: 22px; background: var(--tape); border-radius: 3px; transform: rotate(-4deg); z-index: 3; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--accent-deep); letter-spacing: .1em; margin-bottom: 8px; flex: none; }
+.card-state { color: var(--ink-soft); letter-spacing: .04em; }
+.story-media {
+  position: relative; flex: 1; min-height: 0; border-radius: 16px; overflow: hidden;
+  background: #fff0f4; border: 3px solid #fff; box-shadow: 0 3px 10px rgba(109,80,80,.1);
+}
+.media-area { position: absolute; inset: 0; cursor: pointer; }
+.media-area img, .media-area video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media-area video { object-fit: contain; background: #241e1e; }
+.audio-wrap {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 22px; background: linear-gradient(145deg, #fff2e6, #ffe3ec); cursor: default;
+}
+.audio-illust {
+  width: 84px; height: 84px; border-radius: 50%; background: #fffdf9; border: 2px dashed var(--accent);
+  display: grid; place-items: center; color: var(--accent-deep);
+  box-shadow: 0 6px 16px rgba(228,116,159,.16); animation: audioPulse 2.4s ease-in-out infinite;
+}
+.audio-illust svg { width: 38px; height: 38px; }
+@keyframes audioPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.audio-label { font-family: var(--cute); font-size: 13px; color: var(--accent-deep); letter-spacing: .06em; }
+.audio-wrap audio { width: 100%; max-width: 320px; height: 40px; }
+.upload-placeholder {
+  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 20px; background: linear-gradient(145deg, #fff7f2, #ffe9ef);
+}
+.upload-icon {
+  width: 66px; height: 66px; border-radius: 50%; background: #fffdf9; border: 2px dashed var(--accent);
+  display: grid; place-items: center; color: var(--accent-deep); margin-bottom: 14px;
+  box-shadow: 0 5px 14px rgba(228,116,159,.14);
+}
+.upload-icon svg { width: 30px; height: 30px; }
+.upload-placeholder strong { display: block; font-size: 15px; font-weight: 400; color: var(--accent-deep); margin-bottom: 6px; }
+.upload-placeholder small { display: block; font-size: 10px; color: var(--ink-soft); line-height: 1.7; }
+.media-badge {
+  position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px; background: rgba(255,253,249,.9);
+  color: var(--accent-deep); font-size: 10px; letter-spacing: .08em;
+  box-shadow: 0 2px 8px rgba(109,80,80,.12);
+}
+.media-actions { position: absolute; top: 10px; right: 10px; z-index: 4; display: flex; gap: 6px; }
+.media-action {
+  padding: 5px 10px; border-radius: 999px; background: rgba(255,253,249,.94);
+  font-size: 11px; color: var(--ink); box-shadow: 0 2px 8px rgba(109,80,80,.16);
+}
+.media-action.danger { color: #d95b74; }
+.story-caption { flex: none; margin-top: 11px; background: #fff0e4; border-radius: 16px; padding: 10px 14px; border: 2px solid #ffe0cf; }
+.text-input {
+  display: block; width: 100%; border: 0; outline: none; background: transparent;
+  font-family: var(--cute); color: var(--ink); resize: none;
+  font-size: 13.5px; line-height: 1.75; color: var(--ink); height: 84px;
+  overflow-y: auto; padding: 4px 4px 4px 0;
+}
+.text-input::placeholder { color: rgba(163,134,134,.55); }
+.text-input:focus { background: rgba(255,255,255,.55); border-radius: 6px; }
+.story-footer {
+  position: absolute; z-index: 10; left: 0; right: 0;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 22px);
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  padding: 0 22px;
+}
+.story-nav-btn {
+  flex: none; width: 42px; height: 42px; border-radius: 50%; background: #fffdf9;
+  box-shadow: 0 4px 0 rgba(244,154,193,.45), 0 6px 12px rgba(109,80,80,.12);
+  font-size: 18px; display: grid; place-items: center; transition: transform .15s, opacity .2s;
+}
+.story-nav-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(244,154,193,.45); }
+.story-nav-btn:disabled { opacity: .3; pointer-events: none; }
+.story-progress-wrap { flex: 1; max-width: 210px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.story-progress-text { font-size: 10px; color: var(--accent-deep); letter-spacing: .12em; }
+.progress-rail { width: 100%; height: 5px; border-radius: 999px; background: rgba(244,154,193,.25); overflow: hidden; }
+.progress-fill { height: 100%; width: 3.333%; border-radius: 999px; background: var(--accent); transition: width .4s ease; }
+.story-swipe-tip {
+  position: absolute; z-index: 10; left: 0; right: 0;
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 2px);
+  text-align: center; font-size: 10px; color: var(--ink-soft); letter-spacing: .08em;
+}
+
+@media (max-height: 700px) {
+  .cover-book { padding: 16px 18px 18px; }
+  .puppy-badge { width: 118px; height: 96px; margin-bottom: 8px; }
+  .cover-count { margin: 12px auto 14px; }
+  .story-caption { padding: 8px 12px; margin-top: 9px; }
+  .text-input { font-size: 12.5px; line-height: 1.65; height: 70px; }
+  .story-card { padding: 11px; }
+  .upload-icon { width: 54px; height: 54px; margin-bottom: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="paper-bg"></div>
+
+  <!-- 封面 -->
+  <section id="screen-home" class="screen active">
+    <div class="deco cloud" style="top:9%;left:8%;font-size:38px">☁</div>
+    <div class="deco cloud" style="top:20%;right:9%;font-size:28px">☁</div>
+    <div class="deco star" style="bottom:19%;left:12%;font-size:24px">✦</div>
+    <div class="deco flower" style="top:31%;right:6%;font-size:22px">✿</div>
+    <div class="deco star" style="bottom:12%;right:14%;font-size:18px;animation-delay:1.4s">✦</div>
+    <div class="cover-wrap">
+      <div class="cover-book">
+        <div class="tape t1"></div>
+        <div class="tape t2"></div>
+        <div class="puppy-badge">
+          <img src="couple-sketch.png" alt="我们的合照插画" onerror="this.style.display='none'">
+          <span class="mini-heart">
+            <svg viewBox="0 0 48 44" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 40 C24 40 4 27 3.5 14 C3 7 8 3.5 13.5 4.5 C18 5.3 22 9 24 12 C26 9 30 5.3 34.5 4.5 C40 3.5 45 7 44.5 14 C44 27 24 40 24 40 Z"
+                    fill="#f49ac1" stroke="#e4719c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="M11 13 C10 10 12 8 15 8.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+              <path d="M23 15 C22 19 25 22 27 23" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+            </svg>
+          </span>
+        </div>
+        <div class="cover-eyebrow">OUR LITTLE STORY</div>
+        <div class="cover-title">ZMN<span class="amp">&amp;</span>CH</div>
+        <div class="cover-rule"></div>
+        <div class="cover-sub">从一句「找搭子」开始<br>把走过的路，都写成我们的故事</div>
+        <div class="cover-count" id="dayCount">我们在一起的第 1 天</div>
+        <button class="enter-btn" id="enterBtn"><svg class="paw" viewBox="0 0 24 24" width="17" height="17"><ellipse cx="12" cy="16" rx="6" ry="5" fill="#fff"/><circle cx="4.5" cy="9" r="2.1" fill="#fff"/><circle cx="9.5" cy="5.5" r="2.1" fill="#fff"/><circle cx="15" cy="5.5" r="2.1" fill="#fff"/><circle cx="20" cy="9" r="2.1" fill="#fff"/></svg> 点击进入 <span>→</span></button>
+      </div>
+      <div class="cover-foot">— 点开以后，上传我们的回忆 —</div>
+    </div>
+  </section>
+
+  <!-- 我们的故事：30 个空白上传位 -->
+  <section id="screen-story" class="screen story-screen">
+    <div class="story-paper"></div>
+    <div class="story-deco" style="top:16%;left:5%">✿</div>
+    <div class="story-deco" style="top:30%;right:5%;font-size:16px">✦</div>
+    <div class="story-deco" style="bottom:22%;left:6%;font-size:16px">✦</div>
+    <div class="story-deco" style="bottom:14%;right:7%">✿</div>
+
+    <header class="story-head">
+      <button class="back-btn" id="storyBack">← 封面</button>
+      <div class="story-heading"><h2>我们的故事</h2><p class="save-status" id="saveStatus">正在准备…</p></div>
+      <div style="display:flex;align-items:center;gap:7px">
+        <button class="auth-btn" id="authButton" type="button">登录上传</button>
+        <button class="export-btn" id="exportBtn">导出</button>
+      </div>
+    </header>
+
+    <div class="story-viewport" id="storyViewport">
+      <div class="story-track" id="storyTrack"></div>
+    </div>
+
+    <footer class="story-footer">
+      <button class="story-nav-btn" id="prevBtn" aria-label="上一个">←</button>
+      <div class="story-progress-wrap">
+        <div class="story-progress-text" id="storyProgress">01 / 30</div>
+        <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <button class="story-nav-btn" id="nextBtn" aria-label="下一个">→</button>
+    </footer>
+    <div class="story-swipe-tip" id="storySwipeTip">左右滑动，切换上传位置</div>
+  </section>
+</div>
+
+<div class="auth-overlay" id="authOverlay" hidden>
+  <form class="auth-dialog" id="authForm">
+    <button class="auth-close" id="closeAuth" type="button" aria-label="关闭">×</button>
+    <h3>管理员登录</h3>
+    <p>登录后可上传和编辑回忆。网页访客无需登录即可查看公开内容。</p>
+    <label>邮箱<input id="authEmail" type="email" autocomplete="username" required></label>
+    <label>密码<input id="authPassword" type="password" autocomplete="current-password" required></label>
+    <p class="auth-error" id="authError" role="alert"></p>
+    <button class="auth-submit" id="authSubmit" type="submit">登录并管理</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const TOTAL = 30;
+const SUPABASE_URL = 'https://jwzmggzyjwgfazyyrifd.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_jaqoG69GlWZu388Sd2Y3Yw_XUbbXXp1';
+const OWNER_USER_ID = '4fd664ec-2858-4fea-9fd0-71b24e88a67e';
+const STORAGE_BUCKET = 'story-media';
+const cloudConfigured = !SUPABASE_URL.includes('YOUR_') &&
+  !SUPABASE_ANON_KEY.includes('YOUR_') &&
+  !OWNER_USER_ID.includes('REPLACE_') &&
+  window.supabase;
+const cloud = cloudConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let currentUser = null;
+let current = 0;
+const saveTimers = {};
+
+const state = Array.from({ length: TOTAL }, () => ({
+  title: '', text: '', blob: null, type: '', name: '', url: '', mediaPath: ''
+}));
+
+(function () {
+  const start = new Date('2026-11-20T00:00:00+08:00');
+  const days = Math.floor((new Date() - start) / 86400000);
+  document.getElementById('dayCount').textContent =
+    days >= 0 ? '我们在一起的第 ' + (days + 1) + ' 天' : '距离我们的纪念日还有 ' + (-days) + ' 天';
+})();
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+const track = document.getElementById('storyTrack');
+const viewport = document.getElementById('storyViewport');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const progress = document.getElementById('storyProgress');
+const progressFill = document.getElementById('progressFill');
+const swipeTip = document.getElementById('storySwipeTip');
+const saveStatus = document.getElementById('saveStatus');
+const exportBtn = document.getElementById('exportBtn');
+const storyScreen = document.getElementById('screen-story');
+const authButton = document.getElementById('authButton');
+const authOverlay = document.getElementById('authOverlay');
+const authForm = document.getElementById('authForm');
+const authError = document.getElementById('authError');
+const authSubmit = document.getElementById('authSubmit');
+
+function isOwner() {
+  return !!currentUser && currentUser.id === OWNER_USER_ID;
+}
+
+function refreshAuthUI() {
+  const owner = isOwner();
+  authButton.textContent = owner ? '退出登录' : '登录上传';
+  slides.forEach((slide, i) => {
+    slide.querySelector('.text-input').readOnly = !owner;
+    slide.querySelector('input[type="file"]').disabled = !owner;
+    renderMedia(i);
+  });
+}
+
+function showAuthError(message) {
+  authError.textContent = message;
+}
+
+authButton.addEventListener('click', async () => {
+  if (!cloud) {
+    setSaveStatus('请先按配置说明连接 Supabase');
+    return;
+  }
+  if (isOwner()) {
+    try {
+      const { error } = await cloud.auth.signOut();
+      if (error) setSaveStatus('退出失败：' + error.message);
+    } catch (err) {
+      setSaveStatus('退出失败：' + err.message);
+    }
+    return;
+  }
+  showAuthError('');
+  authOverlay.hidden = false;
+});
+
+document.getElementById('closeAuth').addEventListener('click', () => {
+  authOverlay.hidden = true;
+});
+authOverlay.addEventListener('click', e => {
+  if (e.target === authOverlay) authOverlay.hidden = true;
+});
+authForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!cloud) return;
+  authSubmit.disabled = true;
+  showAuthError('');
+  try {
+    const { error } = await cloud.auth.signInWithPassword({
+      email: document.getElementById('authEmail').value.trim(),
+      password: document.getElementById('authPassword').value
+    });
+    if (error) {
+      showAuthError('登录失败：' + error.message);
+      return;
+    }
+    authOverlay.hidden = true;
+    authForm.reset();
+  } catch (err) {
+    showAuthError('登录失败：' + err.message);
+  } finally {
+    authSubmit.disabled = false;
+  }
+});
+
+/* 生成 30 个空白位置 */
+for (let i = 0; i < TOTAL; i++) {
+  const slide = document.createElement('div');
+  slide.className = 'story-slide';
+  slide.dataset.index = i;
+  slide.innerHTML =
+    '<article class="story-card">' +
+      '<div class="card-meta"><span>NO. ' + String(i + 1).padStart(2, '0') + '</span><span class="card-state">未上传</span></div>' +
+      '<div class="story-media">' +
+        '<div class="media-area"></div>' +
+        '<input type="file" accept="image/*,video/*,audio/*" hidden>' +
+      '</div>' +
+      '<div class="story-caption">' +
+        '<textarea class="text-input" rows="3" maxlength="1000" placeholder="写点想说的话…"></textarea>' +
+      '</div>' +
+    '</article>';
+  track.appendChild(slide);
+}
+
+const slides = [...track.children];
+slides.forEach((_, i) => renderMedia(i));
+
+function setSaveStatus(text) {
+  saveStatus.textContent = text;
+}
+
+async function saveSlide(i) {
+  if (!isOwner() || !cloud) {
+    setSaveStatus('登录管理员账号后才能保存');
+    return;
+  }
+  const s = state[i];
+  try {
+    const { error } = await cloud.from('story_slides').upsert({
+      index: i,
+      text: s.text,
+      media_path: s.mediaPath || null,
+      media_type: s.type || null,
+      media_name: s.name || null
+    }, { onConflict: 'index' });
+    if (error) {
+      setSaveStatus('保存失败：' + error.message);
+      return;
+    }
+    setSaveStatus('已自动保存 · 刷新不丢失');
+  } catch (err) {
+    setSaveStatus('保存失败：' + err.message);
+  }
+}
+
+function scheduleSave(i) {
+  clearTimeout(saveTimers[i]);
+  setSaveStatus('保存中…');
+  saveTimers[i] = setTimeout(() => {
+    delete saveTimers[i];
+    saveSlide(i);
+  }, 250);
+}
+
+/* 页面离开/隐藏时，把还没落盘的输入立刻保存，防止打字后马上退出丢失 */
+function flushPendingSaves() {
+  Object.keys(saveTimers).forEach(i => {
+    clearTimeout(saveTimers[i]);
+    const idx = Number(i);
+    delete saveTimers[i];
+    saveSlide(idx);
+  });
+}
+
+/* 渲染上传区 */
+function renderMedia(i) {
+  const slide = slides[i];
+  const area = slide.querySelector('.media-area');
+  const cardState = slide.querySelector('.card-state');
+  const s = state[i];
+
+  if (s.url) {
+    const isVideo = s.type.startsWith('video/');
+    const isAudio = s.type.startsWith('audio/');
+    const mediaHtml = isVideo
+      ? '<video src="' + s.url + '" controls playsinline preload="metadata"></video>'
+      : isAudio
+        ? '<div class="audio-wrap"><div class="audio-illust">' +
+            '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M9 18V6l14-3v12"/><circle cx="6" cy="18" r="3"/><circle cx="20" cy="15" r="3"/>' +
+            '</svg>' +
+          '</div><div class="audio-label">一段声音 · 点下面播放</div>' +
+          '<audio src="' + s.url + '" controls preload="metadata"></audio></div>'
+        : '<img src="' + s.url + '" alt="上传的图片">';
+    area.innerHTML =
+      mediaHtml +
+      '<span class="media-badge">' + (isVideo ? 'VIDEO' : isAudio ? 'AUDIO' : 'PHOTO') + '</span>' +
+      (isOwner() ? '<div class="media-actions">' +
+        '<button class="media-action replace">更换</button>' +
+        '<button class="media-action danger delete">删除</button>' +
+      '</div>' : '');
+    cardState.textContent = '已上传';
+  } else {
+    area.innerHTML =
+      '<div class="upload-placeholder">' +
+        '<div class="upload-icon">' +
+          '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M16 21V5M10 11l6-6 6 6"/>' +
+            '<path d="M5 20v6h22v-6"/>' +
+          '</svg>' +
+        '</div>' +
+        '<strong>' + (isOwner() ? '点击上传图片 / 视频 / 录音' : '公开浏览 · 管理员登录后上传') + '</strong>' +
+        '<small>支持 JPG / PNG / MP4 / 录音等<br>' + (isOwner() ? '单个文件最大 50 MB' : '内容会同步展示给所有访客') + '</small>' +
+      '</div>' +
+      '<span class="media-badge">' + String(i + 1).padStart(2, '0') + ' / ' + TOTAL + '</span>';
+    cardState.textContent = '未上传';
+  }
+}
+
+/* 恢复已保存内容 */
+async function restore() {
+  if (!cloud) {
+    setSaveStatus('请按 story/SUPABASE_SETUP.md 完成云端配置');
+    return;
+  }
+  try {
+    const { data: records, error } = await cloud.from('story_slides').select('*').order('index');
+    if (error) throw error;
+    records.forEach(r => {
+      if (!r || r.index < 0 || r.index >= TOTAL) return;
+      const s = state[r.index];
+      s.text = r.text || '';
+      s.mediaPath = r.media_path || '';
+      s.type = r.media_type || '';
+      s.name = r.media_name || '';
+      if (s.mediaPath) {
+        s.url = cloud.storage.from(STORAGE_BUCKET).getPublicUrl(s.mediaPath).data.publicUrl;
+      }
+      slides[r.index].querySelector('.text-input').value = s.text;
+      renderMedia(r.index);
+    });
+    setSaveStatus('公开内容已同步');
+  } catch (err) {
+    setSaveStatus('读取失败：' + (err.message || '请检查 Supabase 配置'));
+  }
+}
+
+async function deleteMedia(i) {
+  const old = state[i];
+  setSaveStatus('删除中…');
+  const { error } = await cloud.from('story_slides').upsert({
+    index: i,
+    text: old.text,
+    media_path: null,
+    media_type: null,
+    media_name: null
+  }, { onConflict: 'index' });
+  if (error) {
+    setSaveStatus('删除失败：' + error.message);
+    return;
+  }
+  if (old.url && old.url.startsWith('blob:')) URL.revokeObjectURL(old.url);
+  state[i] = { title: old.title, text: old.text, blob: null, type: '', name: '', url: '', mediaPath: '' };
+  renderMedia(i);
+  if (old.mediaPath) {
+    const { error: removeError } = await cloud.storage.from(STORAGE_BUCKET).remove([old.mediaPath]);
+    if (removeError) {
+      setSaveStatus('内容已移除，但云端旧文件清理失败：' + removeError.message);
+      return;
+    }
+  }
+  setSaveStatus('已删除');
+}
+
+async function uploadMedia(i, file) {
+  const old = state[i];
+  const extension = getExt(file).replace(/[^a-z0-9]/gi, '') || 'bin';
+  const id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+  const mediaPath = String(i + 1).padStart(2, '0') + '/' + id + '.' + extension;
+  setSaveStatus('正在上传…');
+
+  const { error: uploadError } = await cloud.storage.from(STORAGE_BUCKET).upload(mediaPath, file, {
+    contentType: file.type,
+    cacheControl: '3600',
+    upsert: false
+  });
+  if (uploadError) throw uploadError;
+
+  const { error: saveError } = await cloud.from('story_slides').upsert({
+    index: i,
+    text: old.text,
+    media_path: mediaPath,
+    media_type: file.type,
+    media_name: file.name
+  }, { onConflict: 'index' });
+  if (saveError) {
+    const { error: cleanupError } = await cloud.storage.from(STORAGE_BUCKET).remove([mediaPath]);
+    if (cleanupError) {
+      throw new Error(saveError.message + '；临时文件清理失败：' + cleanupError.message);
+    }
+    throw saveError;
+  }
+
+  if (old.url && old.url.startsWith('blob:')) URL.revokeObjectURL(old.url);
+  state[i] = {
+    title: old.title,
+    text: old.text,
+    blob: file,
+    type: file.type,
+    name: file.name,
+    url: URL.createObjectURL(file),
+    mediaPath
+  };
+  renderMedia(i);
+  if (old.mediaPath) {
+    const { error: removeError } = await cloud.storage.from(STORAGE_BUCKET).remove([old.mediaPath]);
+    if (removeError) {
+      setSaveStatus('上传成功，但旧文件清理失败：' + removeError.message);
+      return;
+    }
+  }
+  setSaveStatus('已上传并同步给访客');
+}
+
+/* 点击上传 / 更换 / 删除 */
+viewport.addEventListener('click', e => {
+  const slide = e.target.closest('.story-slide');
+  if (!slide) return;
+  const i = Number(slide.dataset.index);
+  const fileInput = slide.querySelector('input[type="file"]');
+
+  if (e.target.closest('.delete')) {
+    if (!isOwner()) { authButton.click(); return; }
+    fileInput.value = '';
+    deleteMedia(i).catch(err => setSaveStatus('删除失败：' + err.message));
+    return;
+  }
+
+  if (e.target.closest('.replace')) {
+    if (!isOwner()) { authButton.click(); return; }
+    fileInput.click();
+    return;
+  }
+
+  if (e.target.closest('.media-area') && !e.target.closest('video')) {
+    if (!isOwner()) { authButton.click(); return; }
+    fileInput.click();
+  }
+});
+
+/* 选择文件 */
+viewport.addEventListener('change', e => {
+  const input = e.target;
+  if (!input.matches('input[type="file"]')) return;
+  const slide = input.closest('.story-slide');
+  const i = Number(slide.dataset.index);
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  const isImage = file.type.startsWith('image/');
+  const isVideo = file.type.startsWith('video/');
+  const isAudio = file.type.startsWith('audio/');
+  if (!isImage && !isVideo && !isAudio) { alert('请选择图片、视频或录音文件'); input.value = ''; return; }
+  if (file.size > 50 * 1024 * 1024) { alert('单个文件请不要超过 50 MB'); input.value = ''; return; }
+  if (!isOwner()) { authButton.click(); input.value = ''; return; }
+
+  uploadMedia(i, file).catch(err => {
+    setSaveStatus('上传失败：' + err.message);
+    alert('上传失败：' + err.message);
+  });
+  input.value = '';
+});
+
+/* 编辑文字 */
+viewport.addEventListener('input', e => {
+  const slide = e.target.closest('.story-slide');
+  if (!slide) return;
+  const i = Number(slide.dataset.index);
+  if (isOwner() && e.target.classList.contains('text-input')) {
+    state[i].text = e.target.value;
+    scheduleSave(i);
+  }
+});
+
+/* 翻页 */
+function goTo(index, animate = true) {
+  index = Math.max(0, Math.min(TOTAL - 1, index));
+  current = index;
+  track.style.transition = animate ? '' : 'none';
+  track.style.transform = 'translateX(-' + (index * 100) + '%)';
+  if (!animate) requestAnimationFrame(() => { track.style.transition = ''; });
+
+  slides.forEach((s, i) => s.classList.toggle('active', i === index));
+  progress.textContent = String(index + 1).padStart(2, '0') + ' / ' + TOTAL;
+  progressFill.style.width = ((index + 1) / TOTAL * 100) + '%';
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === TOTAL - 1;
+  swipeTip.textContent = index === TOTAL - 1 ? '已经是最后一个位置啦' : '左右滑动，切换上传位置';
+
+  storyScreen.querySelectorAll('video').forEach(v => {
+    if (v !== slides[index].querySelector('video')) v.pause();
+  });
+}
+
+function openStory() {
+  show('screen-story');
+  goTo(0, false);
+  slides.forEach(s => s.classList.remove('active'));
+  void track.offsetWidth;
+  requestAnimationFrame(() => {
+    track.style.transition = '';
+    slides[0].classList.add('active');
+  });
+}
+
+document.getElementById('enterBtn').addEventListener('click', openStory);
+document.getElementById('storyBack').addEventListener('click', () => show('screen-home'));
+prevBtn.addEventListener('click', () => goTo(current - 1));
+nextBtn.addEventListener('click', () => goTo(current + 1));
+
+/* 手机左右滑动 */
+let touchX = 0, touchY = 0, tracking = false;
+viewport.addEventListener('touchstart', e => {
+  if (e.target.closest('video, input, textarea, button')) { tracking = false; return; }
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+  tracking = true;
+}, { passive: true });
+
+viewport.addEventListener('touchend', e => {
+  if (!tracking) return;
+  tracking = false;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) goTo(current + 1);
+    else goTo(current - 1);
+  }
+}, { passive: true });
+
+/* 键盘 */
+document.addEventListener('keydown', e => {
+  if (!storyScreen.classList.contains('active')) return;
+  if (e.key === 'ArrowRight') goTo(current + 1);
+  if (e.key === 'ArrowLeft') goTo(current - 1);
+  if (e.key === 'Escape') show('screen-home');
+});
+
+/* 导出素材包：下载 ZIP 后发给我们，即可发布 */
+function getExt(file) {
+  if (file.name && file.name.includes('.')) return file.name.split('.').pop().toLowerCase();
+  if (file.type.startsWith('video/')) return 'mp4';
+  if (file.type.startsWith('audio/')) return 'm4a';
+  return 'jpg';
+}
+
+const zipCrcTable = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+async function crc32Blob(blob) {
+  let crc = 0xffffffff;
+  const chunkSize = 1024 * 1024;
+  for (let offset = 0; offset < blob.size; offset += chunkSize) {
+    const bytes = new Uint8Array(await blob.slice(offset, offset + chunkSize).arrayBuffer());
+    for (const byte of bytes) crc = zipCrcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+async function createZip(entries) {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  let offset = 0;
+
+  for (const entry of entries) {
+    const name = encoder.encode(entry.name);
+    const size = entry.blob.size;
+    const crc = await crc32Blob(entry.blob);
+    const local = new Uint8Array(30 + name.length);
+    const localView = new DataView(local.buffer);
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(6, 0x0800, true);
+    localView.setUint16(8, 0, true);
+    localView.setUint16(10, dosTime, true);
+    localView.setUint16(12, dosDate, true);
+    localView.setUint32(14, crc, true);
+    localView.setUint32(18, size, true);
+    localView.setUint32(22, size, true);
+    localView.setUint16(26, name.length, true);
+    local.set(name, 30);
+    localParts.push(local, entry.blob);
+
+    const central = new Uint8Array(46 + name.length);
+    const centralView = new DataView(central.buffer);
+    centralView.setUint32(0, 0x02014b50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(8, 0x0800, true);
+    centralView.setUint16(10, 0, true);
+    centralView.setUint16(12, dosTime, true);
+    centralView.setUint16(14, dosDate, true);
+    centralView.setUint32(16, crc, true);
+    centralView.setUint32(20, size, true);
+    centralView.setUint32(24, size, true);
+    centralView.setUint16(28, name.length, true);
+    centralView.setUint32(42, offset, true);
+    central.set(name, 46);
+    centralParts.push(central);
+    offset += local.length + size;
+  }
+
+  const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(8, entries.length, true);
+  endView.setUint16(10, entries.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, offset, true);
+  return new Blob([...localParts, ...centralParts, end], { type: 'application/zip' });
+}
+
+exportBtn.addEventListener('click', async () => {
+  const items = state.map((s, i) => ({ s, i })).filter(({ s }) => s.blob || s.mediaPath || s.title.trim() || s.text.trim());
+  if (!items.length) { alert('还没有上传内容，先添加一张图片、视频或录音吧'); return; }
+
+  exportBtn.disabled = true;
+  exportBtn.textContent = '导出中…';
+  try {
+    const content = { title: 'ZMN & CH', total: TOTAL, slides: [] };
+    const zipEntries = [];
+
+    for (const { s, i } of items) {
+      const entry = {
+        index: i + 1,
+        title: s.title,
+        text: s.text
+      };
+      if (s.mediaPath || s.blob) {
+        let mediaBlob = s.blob;
+        if (!mediaBlob) {
+          const response = await fetch(s.url);
+          if (!response.ok) throw new Error('下载第 ' + (i + 1) + ' 个媒体失败');
+          mediaBlob = await response.blob();
+        }
+        const ext = s.name && s.name.includes('.')
+          ? getExt({ name: s.name, type: s.type })
+          : getExt(mediaBlob);
+        const path = 'media/' + String(i + 1).padStart(2, '0') + '.' + ext;
+        zipEntries.push({ name: path, blob: mediaBlob });
+        entry.media = path;
+        entry.type = s.type.startsWith('video/') ? 'video' : s.type.startsWith('audio/') ? 'audio' : 'image';
+      }
+      content.slides.push(entry);
+    }
+
+    zipEntries.push(
+      { name: 'content.json', blob: new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' }) },
+      { name: '使用说明.txt', blob: new Blob(['这是本地备份素材包，图片和视频均已包含在 ZIP 中。'], { type: 'text/plain;charset=utf-8' }) }
+    );
+    const blob = await createZip(zipEntries);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '我们的故事-素材包.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    alert('素材包已生成。如果手机没有自动下载，请把下载链接或文件发给我。');
+  } catch (err) {
+    alert('导出失败：' + (err && err.message ? err.message : '未知错误'));
+  } finally {
+    exportBtn.disabled = false;
+    exportBtn.textContent = '导出';
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    storyScreen.querySelectorAll('video').forEach(v => v.pause());
+    flushPendingSaves();
+  }
+});
+window.addEventListener('pagehide', flushPendingSaves);
+
+async function initialize() {
+  if (!cloud) {
+    refreshAuthUI();
+    setSaveStatus('请按 story/SUPABASE_SETUP.md 完成云端配置');
+    return;
+  }
+  try {
+    const { data, error } = await cloud.auth.getSession();
+    if (error) {
+      setSaveStatus('登录状态读取失败：' + error.message);
+    } else {
+      currentUser = data.session ? data.session.user : null;
+    }
+  } catch (err) {
+    setSaveStatus('登录状态读取失败：' + err.message);
+  }
+  refreshAuthUI();
+  cloud.auth.onAuthStateChange((_event, session) => {
+    currentUser = session ? session.user : null;
+    refreshAuthUI();
+  });
+  await restore();
+}
+
+initialize();
+</script>
+</body>
+</html>
