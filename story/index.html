@@ -338,12 +338,15 @@ h1,h2,h3,.cute { font-family: var(--cute); font-weight: 400; }
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
 <script>
 const TOTAL = 30;
 const SUPABASE_URL = 'https://jwzmggzyjwgfazyyrifd.supabase.co';
+const SUPABASE_PROJECT_ID = 'jwzmggzyjwgfazyyrifd';
 const SUPABASE_ANON_KEY = 'sb_publishable_jaqoG69GlWZu388Sd2Y3Yw_XUbbXXp1';
 const OWNER_USER_ID = '4fd664ec-2858-4fea-9fd0-71b24e88a67e';
 const STORAGE_BUCKET = 'story-media';
+const RESUMABLE_UPLOAD_THRESHOLD = 6 * 1024 * 1024;
 const cloudConfigured = !SUPABASE_URL.includes('YOUR_') &&
   !SUPABASE_ANON_KEY.includes('YOUR_') &&
   !OWNER_USER_ID.includes('REPLACE_') &&
@@ -618,6 +621,62 @@ async function deleteMedia(i) {
   setSaveStatus('已删除');
 }
 
+async function uploadLargeFile(mediaPath, file) {
+  if (!window.tus || !window.tus.Upload) {
+    throw new Error('分块上传组件加载失败，请检查网络后刷新页面');
+  }
+
+  const { data, error } = await cloud.auth.getSession();
+  if (error) throw error;
+  if (!data.session || !data.session.access_token) {
+    throw new Error('登录已失效，请重新登录后上传');
+  }
+
+  await new Promise((resolve, reject) => {
+    const upload = new window.tus.Upload(file, {
+      endpoint: 'https://' + SUPABASE_PROJECT_ID + '.storage.supabase.co/storage/v1/upload/resumable',
+      retryDelays: [0, 3000, 5000, 10000, 20000],
+      headers: {
+        authorization: 'Bearer ' + data.session.access_token,
+        apikey: SUPABASE_ANON_KEY
+      },
+      uploadDataDuringCreation: true,
+      removeFingerprintOnSuccess: true,
+      metadata: {
+        bucketName: STORAGE_BUCKET,
+        objectName: mediaPath,
+        contentType: file.type,
+        cacheControl: '3600'
+      },
+      chunkSize: RESUMABLE_UPLOAD_THRESHOLD,
+      onError: reject,
+      onProgress: (bytesUploaded, bytesTotal) => {
+        const percentage = Math.floor(bytesUploaded / bytesTotal * 100);
+        setSaveStatus('分块上传中… ' + percentage + '%');
+      },
+      onSuccess: resolve
+    });
+    upload.start();
+  });
+}
+
+function getUploadErrorMessage(err) {
+  const response = err && err.originalResponse;
+  const status = Number(
+    (err && err.statusCode) ||
+    (response && response.getStatus && response.getStatus())
+  );
+  let detail = err && err.message ? err.message : '未知错误';
+  if (response && response.getBody) {
+    const body = response.getBody();
+    if (body) detail += ' ' + body;
+  }
+  if (status === 413 || /payload too large|file size limit|maximum allowed size/i.test(detail)) {
+    return 'Supabase 云端文件大小限制拦截了上传。请在 Supabase Storage 设置中确认 Global file size limit 不小于 50 MB。';
+  }
+  return detail;
+}
+
 async function uploadMedia(i, file) {
   const old = state[i];
   const extension = getExt(file).replace(/[^a-z0-9]/gi, '') || 'bin';
@@ -625,12 +684,16 @@ async function uploadMedia(i, file) {
   const mediaPath = String(i + 1).padStart(2, '0') + '/' + id + '.' + extension;
   setSaveStatus('正在上传…');
 
-  const { error: uploadError } = await cloud.storage.from(STORAGE_BUCKET).upload(mediaPath, file, {
-    contentType: file.type,
-    cacheControl: '3600',
-    upsert: false
-  });
-  if (uploadError) throw uploadError;
+  if (file.size > RESUMABLE_UPLOAD_THRESHOLD) {
+    await uploadLargeFile(mediaPath, file);
+  } else {
+    const { error: uploadError } = await cloud.storage.from(STORAGE_BUCKET).upload(mediaPath, file, {
+      contentType: file.type,
+      cacheControl: '3600',
+      upsert: false
+    });
+    if (uploadError) throw uploadError;
+  }
 
   const { error: saveError } = await cloud.from('story_slides').upsert({
     index: i,
@@ -711,8 +774,9 @@ viewport.addEventListener('change', e => {
   if (!isOwner()) { authButton.click(); input.value = ''; return; }
 
   uploadMedia(i, file).catch(err => {
-    setSaveStatus('上传失败：' + err.message);
-    alert('上传失败：' + err.message);
+    const message = getUploadErrorMessage(err);
+    setSaveStatus('上传失败：' + message);
+    alert('上传失败：' + message);
   });
   input.value = '';
 });
