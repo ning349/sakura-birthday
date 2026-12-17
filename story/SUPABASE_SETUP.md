@@ -40,6 +40,7 @@ The birthday homepage remains at the repository root. Share the `/story/` URL fo
 ## Notes
 
 - The page accepts image, video, and audio files up to 50 MB each. Storage quota and bandwidth depend on your Supabase plan.
+- The cover photo is uploaded by clicking the photo frame while signed in as the owner. It is stored in the same public bucket and is visible to all visitors.
 - Files over 6 MB use resumable uploads; Supabase Storage's global file size limit and this bucket's 50 MB limit both apply. In **Storage → Settings**, keep the global limit at 50 MB or higher (Free plans are capped at 50 MB).
 - Uploaded media is publicly readable by design. Do not upload anything you do not want anyone with the URL to see.
 - Visitors can view and export content without signing in; only the owner can upload, edit captions, replace, or delete media.
