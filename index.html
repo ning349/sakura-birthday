@@ -549,7 +549,7 @@
     updateSpritePlacement();
 
     loader.load(
-      "./sakura.glb",
+      "./sakura.glb?v=optimized-20261218",
       (gltf) => {
         model = gltf.scene;
         const bounds = new THREE.Box3().setFromObject(model);
@@ -579,7 +579,7 @@
       cakeLoading = true;
       setStatus("生日蛋糕正在加载，请稍候…");
       loader.load(
-        "./cake-sprite.glb",
+        "./cake-sprite.glb?v=optimized-20261218",
         (gltf) => {
           cakeLoading = false;
           spriteModel = gltf.scene;
