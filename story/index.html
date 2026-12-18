@@ -1030,7 +1030,7 @@ function openStory(audience) {
     slides[i].querySelector('.text-input').value = '';
     renderMedia(i);
   });
-  storyTitle.textContent = AUDIENCE_LABELS[audience] + '的故事';
+  storyTitle.textContent = '我们的故事';
   show('screen-story');
   goTo(0, false);
   slides.forEach(s => s.classList.remove('active'));
