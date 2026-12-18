@@ -1,10 +1,22 @@
 create table if not exists public.story_slides (
-  index integer primary key check (index >= 0 and index < 30),
+  audience text not null default 'lover'
+    constraint story_slides_audience_check check (audience in ('friend', 'lover')),
+  index integer not null check (index >= 0 and index < 30),
   text text not null default '',
   media_path text,
   media_type text,
-  media_name text
+  media_name text,
+  constraint story_slides_pkey primary key (audience, index)
 );
+
+alter table public.story_slides
+  add column if not exists audience text not null default 'lover'
+    constraint story_slides_audience_check check (audience in ('friend', 'lover'));
+
+alter table public.story_slides
+  drop constraint if exists story_slides_pkey;
+alter table public.story_slides
+  add constraint story_slides_pkey primary key (audience, index);
 
 alter table public.story_slides enable row level security;
 

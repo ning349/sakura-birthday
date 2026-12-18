@@ -15,7 +15,7 @@ Never put a Supabase `service_role` or secret key in this HTML file.
 ## 2. Create the database and storage policies
 
 1. Open **SQL Editor** in Supabase.
-2. Run `supabase-setup.sql` as provided. It already restricts writes to the configured owner UUID.
+2. Run `supabase-setup.sql` as provided. It already restricts writes to the configured owner UUID. If this page has already been set up, run the updated script again: it adds separate friend/lover content partitions and migrates existing slides into the lover partition. The friend partition starts empty.
 
 The script creates a public-read table and media bucket, and restricts all writes to that UUID. Do not remove those row-level security or storage policies.
 
@@ -43,4 +43,4 @@ The birthday homepage remains at the repository root. Share the `/story/` URL fo
 - The cover photo is uploaded by clicking the photo frame while signed in as the owner. It is stored in the same public bucket and is visible to all visitors.
 - Files over 6 MB use resumable uploads; Supabase Storage's global file size limit and this bucket's 50 MB limit both apply. In **Storage → Settings**, keep the global limit at 50 MB or higher (Free plans are capped at 50 MB).
 - Uploaded media is publicly readable by design. Do not upload anything you do not want anyone with the URL to see.
-- Visitors can view and export content without signing in; only the owner can upload, edit captions, replace, or delete media.
+- Visitors can view and export the selected friend or lover content without signing in; only the owner can upload, edit captions, replace, or delete media. Each partition has its own captions and media.

@@ -115,6 +115,45 @@ h1,h2,h3,.cute { font-family: var(--cute); font-weight: 400; }
 @keyframes float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-7px) rotate(12deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(26px) rotate(-3deg); } to { opacity: 1; transform: none; } }
 
+/* ============ 身份选择 ============ */
+#screen-choice { display: grid; place-items: center; }
+.choice-wrap { position: relative; z-index: 2; width: min(90vw, 420px); padding: 12px; text-align: center; }
+.choice-card {
+  position: relative; padding: 30px 22px 26px; border: 3px dashed rgba(244,154,193,.55);
+  border-radius: 28px; background: #fffdf9; box-shadow: var(--shadow);
+}
+.choice-eyebrow { margin-bottom: 10px; color: var(--accent-deep); font-size: 11px; letter-spacing: .24em; }
+.choice-title { font-size: clamp(22px, 6vw, 28px); line-height: 1.45; }
+.choice-sub { margin-top: 8px; color: var(--ink-soft); font-size: 13px; line-height: 1.8; }
+.choice-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 25px; }
+.choice-option {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  min-height: 112px; padding: 15px 10px; border: 2px solid #ffe0e8; border-radius: 20px;
+  background: #fff7f5; box-shadow: 0 4px 0 rgba(244,154,193,.25); transition: transform .15s, box-shadow .15s;
+}
+.choice-option:last-child { border-color: #d3eee3; background: #f5fbf7; box-shadow: 0 4px 0 rgba(169,223,204,.45); }
+.choice-option:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(244,154,193,.25); }
+.choice-icon { font-size: 27px; line-height: 1.1; }
+.choice-option strong { font-size: 17px; font-weight: 400; }
+.choice-option small { color: var(--ink-soft); font-size: 10px; }
+.choice-back { margin-bottom: 18px; padding: 7px 13px; border-radius: 999px; background: #fff2ef; color: var(--ink-soft); font-size: 12px; }
+.lover-form { margin-top: 22px; }
+.lover-form[hidden], .choice-options[hidden] { display: none; }
+.lover-question { margin: 0 0 14px; color: var(--accent-deep); font-size: 20px; }
+.lover-answer {
+  display: block; width: 100%; padding: 12px 14px; border: 2px solid #f6d5df; border-radius: 14px;
+  outline-color: var(--accent); background: #fff9f6; color: var(--ink); text-align: center; font-size: 16px;
+}
+.lover-answer::placeholder { color: rgba(163,134,134,.55); }
+.choice-error { min-height: 23px; padding-top: 7px; color: #bd4d65; font-size: 12px; }
+.choice-submit {
+  width: 100%; padding: 12px; border-radius: 999px; background: var(--accent); color: #fff;
+  font-size: 15px; box-shadow: 0 5px 0 #dd7fa5;
+}
+.choice-submit:active { transform: translateY(3px); box-shadow: 0 2px 0 #dd7fa5; }
+.choice-foot { margin-top: 15px; color: var(--ink-soft); font-size: 11px; letter-spacing: .08em; }
+#screen-choice.active .choice-card { animation: rise .55s cubic-bezier(.2,.8,.25,1) both; }
+
 /* ============ 故事模板：30 个上传位置 ============ */
 .story-screen { background: var(--paper-2); }
 .story-paper {
@@ -308,6 +347,41 @@ h1,h2,h3,.cute { font-family: var(--cute); font-weight: 400; }
     </div>
   </section>
 
+  <!-- 身份选择 -->
+  <section id="screen-choice" class="screen">
+    <div class="deco cloud" style="top:12%;left:8%;font-size:34px">☁</div>
+    <div class="deco star" style="bottom:16%;left:12%;font-size:22px">✦</div>
+    <div class="deco flower" style="top:19%;right:8%;font-size:22px">✿</div>
+    <div class="choice-wrap">
+      <div class="choice-card">
+        <div class="tape t1"></div>
+        <div class="choice-eyebrow">A LITTLE QUESTION</div>
+        <h1 class="choice-title">想以什么身份打开？</h1>
+        <p class="choice-sub">选一个属于你的专属入口吧</p>
+        <div class="choice-options" id="choiceOptions">
+          <button class="choice-option" id="friendChoice" type="button">
+            <span class="choice-icon" aria-hidden="true">🌷</span>
+            <strong>朋友</strong>
+            <small>一起看看故事</small>
+          </button>
+          <button class="choice-option" id="loverChoice" type="button">
+            <span class="choice-icon" aria-hidden="true">💗</span>
+            <strong>恋人</strong>
+            <small>回答一个小问题</small>
+          </button>
+        </div>
+        <form class="lover-form" id="loverForm" hidden>
+          <button class="choice-back" id="choiceBack" type="button">← 返回选择</button>
+          <h2 class="lover-question">你是我的谁呀？</h2>
+          <input class="lover-answer" id="loverAnswer" type="text" autocomplete="off" placeholder="悄悄告诉我答案" aria-label="请输入答案" required>
+          <p class="choice-error" id="choiceError" role="alert" aria-live="polite"></p>
+          <button class="choice-submit" type="submit">确认进入 ✨</button>
+        </form>
+      </div>
+      <div class="choice-foot">— 每个入口，都有一份小小的心意 —</div>
+    </div>
+  </section>
+
   <!-- 我们的故事：30 个空白上传位 -->
   <section id="screen-story" class="screen story-screen">
     <div class="story-paper"></div>
@@ -318,7 +392,7 @@ h1,h2,h3,.cute { font-family: var(--cute); font-weight: 400; }
 
     <header class="story-head">
       <button class="back-btn" id="storyBack">← 封面</button>
-      <div class="story-heading"><h2>我们的故事</h2><p class="save-status" id="saveStatus">正在准备…</p></div>
+      <div class="story-heading"><h2 id="storyTitle">我们的故事</h2><p class="save-status" id="saveStatus">正在准备…</p></div>
       <div style="display:flex;align-items:center;gap:7px">
         <button class="auth-btn" id="authButton" type="button">登录上传</button>
         <button class="export-btn" id="exportBtn">导出</button>
@@ -364,6 +438,7 @@ const OWNER_USER_ID = '4fd664ec-2858-4fea-9fd0-71b24e88a67e';
 const STORAGE_BUCKET = 'story-media';
 const COVER_IMAGE_PATH = 'cover/cover-photo';
 const RESUMABLE_UPLOAD_THRESHOLD = 6 * 1024 * 1024;
+const AUDIENCE_LABELS = { friend: '朋友', lover: '恋人' };
 const cloudConfigured = !SUPABASE_URL.includes('YOUR_') &&
   !SUPABASE_ANON_KEY.includes('YOUR_') &&
   !OWNER_USER_ID.includes('REPLACE_') &&
@@ -371,6 +446,9 @@ const cloudConfigured = !SUPABASE_URL.includes('YOUR_') &&
 const cloud = cloudConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let currentUser = null;
 let current = 0;
+let currentAudience = 'lover';
+let storySession = 0;
+let restoreRequest = 0;
 const saveTimers = {};
 
 const state = Array.from({ length: TOTAL }, () => ({
@@ -396,6 +474,7 @@ const progress = document.getElementById('storyProgress');
 const progressFill = document.getElementById('progressFill');
 const swipeTip = document.getElementById('storySwipeTip');
 const saveStatus = document.getElementById('saveStatus');
+const storyTitle = document.getElementById('storyTitle');
 const exportBtn = document.getElementById('exportBtn');
 const storyScreen = document.getElementById('screen-story');
 const authButton = document.getElementById('authButton');
@@ -586,26 +665,29 @@ function setSaveStatus(text) {
 }
 
 async function saveSlide(i) {
+  const audience = currentAudience;
+  const session = storySession;
+  const s = state[i];
   if (!isOwner() || !cloud) {
-    setSaveStatus('登录管理员账号后才能保存');
+    if (session === storySession) setSaveStatus('登录管理员账号后才能保存');
     return;
   }
-  const s = state[i];
   try {
     const { error } = await cloud.from('story_slides').upsert({
+      audience,
       index: i,
       text: s.text,
       media_path: s.mediaPath || null,
       media_type: s.type || null,
       media_name: s.name || null
-    }, { onConflict: 'index' });
+    }, { onConflict: 'audience,index' });
     if (error) {
-      setSaveStatus('保存失败：' + error.message);
+      if (session === storySession) setSaveStatus('保存失败：' + error.message);
       return;
     }
-    setSaveStatus('已自动保存 · 刷新不丢失');
+    if (session === storySession) setSaveStatus('已自动保存 · 刷新不丢失');
   } catch (err) {
-    setSaveStatus('保存失败：' + err.message);
+    if (session === storySession) setSaveStatus('保存失败：' + err.message);
   }
 }
 
@@ -674,14 +756,20 @@ function renderMedia(i) {
 }
 
 /* 恢复已保存内容 */
-async function restore() {
+async function restore(audience) {
+  const request = ++restoreRequest;
   if (!cloud) {
     setSaveStatus('请按 story/SUPABASE_SETUP.md 完成云端配置');
     return;
   }
+  setSaveStatus('正在读取' + AUDIENCE_LABELS[audience] + '的故事…');
   try {
-    const { data: records, error } = await cloud.from('story_slides').select('*').order('index');
+    const { data: records, error } = await cloud.from('story_slides')
+      .select('*')
+      .eq('audience', audience)
+      .order('index');
     if (error) throw error;
+    if (request !== restoreRequest || audience !== currentAudience) return;
     records.forEach(r => {
       if (!r || r.index < 0 || r.index >= TOTAL) return;
       const s = state[r.index];
@@ -695,29 +783,36 @@ async function restore() {
       slides[r.index].querySelector('.text-input').value = s.text;
       renderMedia(r.index);
     });
-    setSaveStatus('公开内容已同步');
+    setSaveStatus(AUDIENCE_LABELS[audience] + '的内容已同步');
   } catch (err) {
-    setSaveStatus('读取失败：' + (err.message || '请检查 Supabase 配置'));
+    if (request === restoreRequest && audience === currentAudience) {
+      setSaveStatus('读取失败：' + (err.message || '请检查 Supabase 配置'));
+    }
   }
 }
 
 async function deleteMedia(i) {
+  const audience = currentAudience;
+  const session = storySession;
   const old = state[i];
   setSaveStatus('删除中…');
   const { error } = await cloud.from('story_slides').upsert({
+    audience,
     index: i,
     text: old.text,
     media_path: null,
     media_type: null,
     media_name: null
-  }, { onConflict: 'index' });
+  }, { onConflict: 'audience,index' });
   if (error) {
-    setSaveStatus('删除失败：' + error.message);
+    if (session === storySession) setSaveStatus('删除失败：' + error.message);
     return;
   }
   if (old.url && old.url.startsWith('blob:')) URL.revokeObjectURL(old.url);
-  state[i] = { title: old.title, text: old.text, blob: null, type: '', name: '', url: '', mediaPath: '' };
-  renderMedia(i);
+  if (session === storySession) {
+    state[i] = { title: old.title, text: old.text, blob: null, type: '', name: '', url: '', mediaPath: '' };
+    renderMedia(i);
+  }
   if (old.mediaPath) {
     const { error: removeError } = await cloud.storage.from(STORAGE_BUCKET).remove([old.mediaPath]);
     if (removeError) {
@@ -725,7 +820,7 @@ async function deleteMedia(i) {
       return;
     }
   }
-  setSaveStatus('已删除');
+  if (session === storySession) setSaveStatus('已删除');
 }
 
 async function uploadLargeFile(mediaPath, file, upsert = false) {
@@ -788,10 +883,12 @@ function getUploadErrorMessage(err) {
 }
 
 async function uploadMedia(i, file) {
+  const audience = currentAudience;
+  const session = storySession;
   const old = state[i];
   const extension = getExt(file).replace(/[^a-z0-9]/gi, '') || 'bin';
   const id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
-  const mediaPath = String(i + 1).padStart(2, '0') + '/' + id + '.' + extension;
+  const mediaPath = audience + '/' + String(i + 1).padStart(2, '0') + '/' + id + '.' + extension;
   setSaveStatus('正在上传…');
 
   if (file.size > RESUMABLE_UPLOAD_THRESHOLD) {
@@ -806,12 +903,13 @@ async function uploadMedia(i, file) {
   }
 
   const { error: saveError } = await cloud.from('story_slides').upsert({
+    audience,
     index: i,
     text: old.text,
     media_path: mediaPath,
     media_type: file.type,
     media_name: file.name
-  }, { onConflict: 'index' });
+  }, { onConflict: 'audience,index' });
   if (saveError) {
     const { error: cleanupError } = await cloud.storage.from(STORAGE_BUCKET).remove([mediaPath]);
     if (cleanupError) {
@@ -820,25 +918,27 @@ async function uploadMedia(i, file) {
     throw saveError;
   }
 
-  if (old.url && old.url.startsWith('blob:')) URL.revokeObjectURL(old.url);
-  state[i] = {
-    title: old.title,
-    text: old.text,
-    blob: file,
-    type: file.type,
-    name: file.name,
-    url: URL.createObjectURL(file),
-    mediaPath
-  };
-  renderMedia(i);
+  if (session === storySession) {
+    if (old.url && old.url.startsWith('blob:')) URL.revokeObjectURL(old.url);
+    state[i] = {
+      title: old.title,
+      text: old.text,
+      blob: file,
+      type: file.type,
+      name: file.name,
+      url: URL.createObjectURL(file),
+      mediaPath
+    };
+    renderMedia(i);
+  }
   if (old.mediaPath) {
     const { error: removeError } = await cloud.storage.from(STORAGE_BUCKET).remove([old.mediaPath]);
     if (removeError) {
-      setSaveStatus('上传成功，但旧文件清理失败：' + removeError.message);
+      if (session === storySession) setSaveStatus('上传成功，但旧文件清理失败：' + removeError.message);
       return;
     }
   }
-  setSaveStatus('已上传并同步给访客');
+  if (session === storySession) setSaveStatus('已上传并同步给访客');
 }
 
 /* 点击上传 / 更换 / 删除 */
@@ -922,7 +1022,17 @@ function goTo(index, animate = true) {
   });
 }
 
-function openStory() {
+function openStory(audience) {
+  currentAudience = audience;
+  storySession++;
+  restoreRequest++;
+  state.forEach((s, i) => {
+    if (s.url && s.url.startsWith('blob:')) URL.revokeObjectURL(s.url);
+    Object.assign(s, { title: '', text: '', blob: null, type: '', name: '', url: '', mediaPath: '' });
+    slides[i].querySelector('.text-input').value = '';
+    renderMedia(i);
+  });
+  storyTitle.textContent = AUDIENCE_LABELS[audience] + '的故事';
   show('screen-story');
   goTo(0, false);
   slides.forEach(s => s.classList.remove('active'));
@@ -931,10 +1041,49 @@ function openStory() {
     track.style.transition = '';
     slides[0].classList.add('active');
   });
+  restore(audience);
 }
 
-document.getElementById('enterBtn').addEventListener('click', openStory);
-document.getElementById('storyBack').addEventListener('click', () => show('screen-home'));
+const choiceOptions = document.getElementById('choiceOptions');
+const loverForm = document.getElementById('loverForm');
+const loverAnswer = document.getElementById('loverAnswer');
+const choiceError = document.getElementById('choiceError');
+
+function openChoices() {
+  choiceOptions.hidden = false;
+  loverForm.hidden = true;
+  loverAnswer.value = '';
+  choiceError.textContent = '';
+  show('screen-choice');
+}
+
+document.getElementById('enterBtn').addEventListener('click', openChoices);
+document.getElementById('friendChoice').addEventListener('click', () => openStory('friend'));
+document.getElementById('loverChoice').addEventListener('click', () => {
+  choiceOptions.hidden = true;
+  loverForm.hidden = false;
+  choiceError.textContent = '';
+  loverAnswer.focus();
+});
+document.getElementById('choiceBack').addEventListener('click', () => {
+  loverForm.hidden = true;
+  choiceOptions.hidden = false;
+  loverAnswer.value = '';
+  choiceError.textContent = '';
+});
+loverForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (loverAnswer.value.trim() !== '小狗狗0124') {
+    choiceError.textContent = '答案不对哦，再想一想吧 🐾';
+    loverAnswer.focus();
+    return;
+  }
+  openStory('lover');
+});
+document.getElementById('storyBack').addEventListener('click', () => {
+  flushPendingSaves();
+  show('screen-home');
+});
 prevBtn.addEventListener('click', () => goTo(current - 1));
 nextBtn.addEventListener('click', () => goTo(current + 1));
 
@@ -1053,13 +1202,20 @@ async function createZip(entries) {
 }
 
 exportBtn.addEventListener('click', async () => {
-  const items = state.map((s, i) => ({ s, i })).filter(({ s }) => s.blob || s.mediaPath || s.title.trim() || s.text.trim());
+  const audience = currentAudience;
+  const items = state.map((s, i) => ({ s: { ...s }, i }))
+    .filter(({ s }) => s.blob || s.mediaPath || s.title.trim() || s.text.trim());
   if (!items.length) { alert('还没有上传内容，先添加一张图片、视频或录音吧'); return; }
 
   exportBtn.disabled = true;
   exportBtn.textContent = '导出中…';
   try {
-    const content = { title: 'ZMN & CH', total: TOTAL, slides: [] };
+    const content = {
+      title: 'ZMN & CH - ' + AUDIENCE_LABELS[audience] + '版',
+      audience,
+      total: TOTAL,
+      slides: []
+    };
     const zipEntries = [];
 
     for (const { s, i } of items) {
@@ -1094,7 +1250,7 @@ exportBtn.addEventListener('click', async () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = '我们的故事-素材包.zip';
+    a.download = '我们的故事-' + AUDIENCE_LABELS[audience] + '版-素材包.zip';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1137,7 +1293,6 @@ async function initialize() {
     currentUser = session ? session.user : null;
     refreshAuthUI();
   });
-  await restore();
   await loadCoverPhoto();
 }
 
